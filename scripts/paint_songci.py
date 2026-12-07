@@ -456,9 +456,125 @@ def s5(path):
     sp.save(img, path)
 
 
+
+def s6(path):
+    """浣溪沙·簌簌衣巾落枣花：夏日村道，枣花落衣，古柳卖瓜，敲门讨茶。"""
+    import random
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((32, 34, 28))
+
+    # 夏日午后：右上烫白的天
+    for i in range(80):
+        t = i / 79
+        d.rectangle([0, i * 22, W, i * 22 + 22],
+                    fill=(int(58 + 96 * t), int(60 + 88 * t), int(48 + 60 * t), 255))
+    for k in range(6):
+        d.ellipse([820 - k * 70, 60 - k * 34, 1400 + k * 70, 640 + k * 60],
+                  fill=(255, 240, 196, 9))
+    # 远树与田
+    d.rectangle([0, 600, W, 700], fill=(120, 128, 92, 180))
+    rnd = random.Random(3)
+    for k in range(30):
+        x = rnd.randint(0, W); y = 560 + rnd.randint(0, 40)
+        d.ellipse([x, y, x + 90, y + 40], fill=(96, 106, 76, 130))
+    d.rectangle([0, 690, W, 900], fill=(96, 94, 66, 255))       # 田埂
+    for k in range(7):
+        d.line([(0, 710 + k * 26), (W, 704 + k * 26)], fill=(78, 78, 54, 200), width=2)
+    # 村舍两间，藏着缫车的响
+    for hx in (150, 400):
+        d.polygon([(hx - 8, 700), (hx + 178, 700), (hx + 152, 640), (hx + 20, 640)],
+                  fill=(84, 66, 46, 255))
+        d.rectangle([hx, 700, hx + 170, 796], fill=(150, 132, 104, 255))
+        d.rectangle([hx + 62, 726, hx + 108, 796], fill=(70, 56, 42, 255))
+        d.line([(hx + 62, 760), (hx + 108, 760)], fill=(112, 92, 66, 220), width=3)
+
+    # 地：土路，中间偏亮
+    d.rectangle([0, 894, W, H], fill=(104, 96, 70, 255))
+    for i in range(24):
+        d.ellipse([-60 + i * 62, 900 + (i % 3) * 20, 180 + i * 62, 986 + (i % 3) * 22],
+                  fill=(146, 136, 102, 26))
+    for k in range(5):
+        d.line([(120 + k * 40, H), (420 + k * 60, 900)], fill=(128, 118, 88, 40), width=26)
+
+    # 左：枣树，花正落
+    d.polygon([(56, 1600), (196, 1600), (168, 900), (96, 856)], fill=(56, 46, 36, 255))
+    d.polygon([(120, 900), (170, 900), (206, 700), (150, 690)], fill=(62, 50, 39, 255))
+    d.polygon([(120, 930), (150, 930), (54, 760), (30, 786)], fill=(62, 50, 39, 255))
+    d.line([(150, 780), (330, 700), (470, 664)], fill=(58, 47, 37, 255), width=12)
+    for k in range(34):
+        x = rnd.randint(-30, 480); y = rnd.randint(60, 560)
+        s2 = rnd.randint(16, 34)
+        d.ellipse([x, y, x + s2 * 1.6, y + s2], fill=(44, 58, 40, rnd.randint(140, 210)))
+    for k in range(26):
+        x = rnd.randint(60, 520); y = rnd.randint(90, 640)
+        s2 = rnd.randint(5, 8)
+        d.ellipse([x, y, x + s2, y + s2], fill=(196, 178, 116, rnd.randint(110, 180)))
+    # 落花在衣上、在上
+    for k in range(120):
+        x = rnd.randint(0, W); y = rnd.randint(620, H)
+        s2 = rnd.randint(3, 6)
+        d.ellipse([x, y, x + s2, y + s2], fill=(212, 192, 128, rnd.randint(60, 140)))
+
+    # 右：古柳，树下黄瓜担
+    d.polygon([(1078, 1420), (1160, 1420), (1148, 940), (1104, 906)], fill=(58, 48, 37, 255))
+    for k in range(18):
+        x = 1010 + rnd.randint(0, 200); y = 580 + rnd.randint(0, 90)
+        s2 = rnd.randint(22, 44)
+        d.ellipse([x, y, x + s2 * 1.5, y + s2], fill=(56, 74, 48, rnd.randint(150, 220)))
+    for k in range(16):
+        x0 = 1040 + k * 12; y0 = 666 + (k % 3) * 12
+        n = 60 + (k % 5) * 26
+        x1 = x0 + (k - 8) * 5
+        d.line([(x0, y0), (x1, y0 + n)], fill=(74, 92, 58, 120), width=2)
+    # 担子与篮
+    # 树下小摊：两只竹筐落在地上，一筐黄瓜
+    for bx, by, rw in [(560, 1128, 92), (700, 1160, 74)]:
+        d.ellipse([bx - rw // 2, by - 26, bx + rw // 2, by + 26], fill=(112, 84, 54, 250))
+        d.ellipse([bx - rw // 2 + 4, by - 24, bx + rw // 2 - 4, by + 12], fill=(136, 104, 66, 250))
+        for k in range(9):
+            d.line([(bx - rw // 2 + 8 + k * (rw - 16) // 8, by - 22),
+                    (bx - rw // 2 + 6 + k * (rw - 16) // 8, by + 4)],
+                   fill=(92, 68, 44, 200), width=2)
+    for x, y in [(546, 1106), (572, 1098), (600, 1110), (562, 1120)]:
+        d.ellipse([x - 26, y - 10, x + 26, y + 10], fill=(108, 138, 74, 252))
+        d.line([(x - 24, y), (x + 24, y)], fill=(86, 114, 58, 220), width=2)
+    d.line([(516, 1084), (516, 1140)], fill=(74, 58, 40, 240), width=5)
+
+    # 前：旅人背影，斗笠，正敲门
+    px = 830
+    d.ellipse([px - 66, 940, px + 66, 1010], fill=(176, 152, 108, 250))       # 斗笠
+    d.polygon([(px - 66, 1006), (px + 66, 1006), (px + 44, 970), (px - 44, 970)],
+              fill=(150, 126, 86, 250))
+    d.ellipse([px - 20, 1000, px + 20, 1044], fill=(74, 58, 44, 255))        # 颈
+    d.ellipse([px - 26, 1050, px + 26, 1076], fill=(66, 52, 40, 255))        # 领口
+    d.polygon([(px - 44, 1070), (px + 44, 1070), (px + 62, 1240), (px - 62, 1240)],
+              fill=(58, 62, 58, 250))                                          # 衣
+    d.polygon([(px - 62, 1234), (px + 62, 1234), (px + 72, 1400), (px - 74, 1400)],
+              fill=(48, 52, 48, 250))
+    d.line([(px + 56, 1104), (px + 118, 1058)], fill=(58, 62, 58, 250), width=16)
+    d.ellipse([px + 110, 1046, px + 136, 1070], fill=(68, 60, 50, 250))
+    d.line([(px - 30, 1400), (px - 42, 1490)], fill=(36, 32, 28, 255), width=12)
+    d.line([(px + 34, 1400), (px + 46, 1490)], fill=(36, 32, 28, 255), width=12)
+    d.line([(px - 48, 1180), (px - 20, 1490)], fill=(96, 78, 52, 240), width=7)  # 杖
+
+    # 门前土墙小屋
+    d.rectangle([1112, 1040, 1332, 1440], fill=(150, 134, 104, 255))
+    d.polygon([(1100, 1044), (1340, 1040), (1320, 984), (1122, 988)], fill=(92, 72, 50, 255))
+    d.rectangle([1160, 1112, 1284, 1440], fill=(74, 58, 42, 250))
+    d.rectangle([1160, 1112, 1284, 1124], fill=(58, 46, 34, 250))
+    for k in range(3):
+        d.rectangle([1178 + k * 34, 1140, 1178 + k * 34 + 5, 1436], fill=(60, 47, 35, 210))
+
+    sp.caption(d, "浣溪沙 · 簌簌衣巾落枣花", "〔宋〕苏轼",
+               ["簌簌衣巾落枣花，村南村北响缲车，", "牛衣古柳卖黄瓜。",
+                "酒困路长惟欲睡，日高人渴漫思茶，", "敲门试问野人家。"],
+               note="日高人渴")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

@@ -1140,9 +1140,78 @@ def s12(path):
     sp.save(img, path)
 
 
+
+def s13(path):
+    """阳关曲·中秋月：暮云收尽，银河无声，玉盘转上，一人仰看。"""
+    import random
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((12, 16, 24))
+
+    for i in range(70):
+        t = i / 69
+        d.rectangle([0, i * 20, W, i * 20 + 20],
+                    fill=(int(12 + 14 * t), int(16 + 18 * t), int(26 + 22 * t), 255))
+
+    # 暮云收尽：西边只剩几条残云
+    for k in range(9):
+        y = 380 + k * 26
+        d.ellipse([-80 + k * 40, y, 700 - k * 30, y + 24], fill=(34, 38, 44, 150 - k * 14))
+    for k in range(5):
+        d.ellipse([820 + k * 40, 430 + k * 14, 1440 - k * 20, 470 + k * 14], fill=(34, 38, 44, 110))
+
+    # 月：玉盘，转上来
+    mx, my, mr = 966, 468, 108
+    for k in range(9):
+        d.ellipse([mx - mr - k * 26, my - mr - k * 26, mx + mr + k * 26, my + mr + k * 26],
+                  fill=(226, 220, 190, 8))
+    d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(238, 232, 206, 250))
+    for (cx, cy, r) in [(mx - 34, my - 24, 26), (mx + 30, my + 18, 20), (mx - 8, my + 44, 14)]:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(214, 208, 182, 235))
+
+    # 银河：一条极淡的斜带，无声
+    import math
+    for k in range(24):
+        t = k / 23
+        x = 180 + t * 900
+        y = 128 + t * 26 + math.sin(t * 4) * 12
+        d.ellipse([x - 120, y - 16, x + 120, y + 16], fill=(196, 204, 216, 8))
+    for k in range(120):
+        x = 160 + random.Random(k).randint(0, 960)
+        y = 96 + random.Random(k + 90).randint(0, 70)
+        s2 = random.Random(k + 7).randint(1, 2)
+        d.ellipse([x, y, x + s2, y + s2], fill=(226, 230, 226, random.Random(k + 3).randint(60, 170)))
+
+    # 夜色里的地：一层远树、一道坡
+    for k in range(16):
+        x = -20 + k * 96
+        d.ellipse([x, 1260, x + 130, 1340], fill=(10, 14, 20, 210))
+    d.rectangle([0, 1330, W, H], fill=(14, 18, 24, 255))
+    d.polygon([(0, 1420), (W, 1330), (W, H), (0, H)], fill=(18, 22, 28, 255))
+
+    # 月光的冷：地上一条淡影
+    d.polygon([(mx - 60, 1336), (mx + 60, 1336), (mx + 230, H), (mx - 230, H)],
+              fill=(196, 200, 190, 14))
+
+    # 人：一人仰看，背影小小
+    px, py = 700, 1520
+    d.ellipse([px - 19, py - 232, px + 19, py - 194], fill=(6, 8, 12, 255))
+    d.ellipse([px - 25, py - 200, px + 25, py - 150], fill=(8, 10, 14, 255))
+    d.polygon([(px - 34, py - 150), (px + 34, py - 150), (px + 44, py - 20), (px - 44, py - 20)],
+              fill=(10, 13, 18, 255))
+    d.polygon([(px - 44, py - 26), (px + 44, py - 26), (px + 56, py + 34), (px - 56, py + 34)],
+              fill=(8, 11, 16, 255))
+    d.line([(px - 14, py + 32), (px - 18, py + 62)], fill=(6, 8, 12, 255), width=8)
+    d.line([(px + 14, py + 32), (px + 18, py + 62)], fill=(6, 8, 12, 255), width=8)
+
+    sp.caption(d, "阳关曲 · 中秋月", "〔宋〕苏轼",
+               ["暮云收尽溢清寒，银汉无声转玉盘。", "此生此夜不长好，明月明年何处看。"],
+               note="明月明年何处看")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12, "013": s13}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

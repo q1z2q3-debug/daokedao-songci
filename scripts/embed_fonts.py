@@ -39,7 +39,7 @@ def make(src, chars, out, flavor="woff2", index=0):
 
 if __name__ == "__main__":
     os.makedirs(FDIR, exist_ok=True)
-    han = used_hanzi()
+    han = used_hanzi() | set("朗诵控")
     make("/usr/share/fonts/truetype/arphic/ukai.ttc", han, os.path.join(FDIR, "kai.woff2"))
     py = set("abcdefghijklmnopqrstuvwxyzüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ")
     make(os.path.join(ROOT, "assets", "fonts", "Andika-Regular.ttf"), py,

@@ -976,9 +976,94 @@ def s10(path):
     sp.save(img, path)
 
 
+
+def s11(path):
+    """卜算子·送鲍浩然之浙东：水横如眼波，山聚如眉峰，行人往眉眼盈盈处。"""
+    import random, math
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((30, 36, 34))
+
+    for i in range(70):
+        t = i / 69
+        d.rectangle([0, i * 20, W, i * 20 + 20],
+                    fill=(int(36 + 66 * t), int(44 + 68 * t), int(40 + 52 * t), 255))
+    for k in range(6):
+        d.ellipse([900 - k * 60, 90 - k * 30, 1420 + k * 60, 600 + k * 50],
+                  fill=(226, 228, 198, 8))
+
+    hz = 640
+    # 山：一道眉峰聚在右，一道淡在左
+    def brow(x0, x1, top, amp, col, alpha=255):
+        pts = [(x0, hz)]
+        for i in range(61):
+            t = i / 60
+            x = x0 + (x1 - x0) * t
+            y = top - amp * (0.5 + 0.5 * math.sin(math.pi * t * 1.0)) + 18 * math.sin(4.2 * math.pi * t)
+            pts.append((x, y))
+        pts.append((x1, hz))
+        d.polygon(pts, fill=col + (alpha,))
+    brow(560, 1440, 470, 70, (52, 68, 54))
+    brow(800, 1440, 520, 46, (66, 84, 64))
+    brow(-60, 620, 540, 34, (56, 72, 58))
+
+    # 水：横横的眼波
+    for i in range(70):
+        t = i / 69
+        d.rectangle([0, hz + i * 18, W, hz + i * 18 + 18],
+                    fill=(int(38 + 20 * t), int(54 + 22 * t), int(48 + 18 * t), 255))
+    rnd = random.Random(29)
+    for k in range(34):
+        y = hz + 26 + k * 40
+        x0 = rnd.randint(80, 900)
+        d.line([(x0, y), (x0 + rnd.randint(120, 320), y)], fill=(168, 190, 168, 18), width=3)
+    # 山影
+    d.ellipse([860, hz + 10, 1360, hz + 120], fill=(44, 62, 50, 40))
+
+    # 岸：右下近岸，草与柳
+    d.polygon([(0, 1500), (W, 1250), (W, H), (0, H)], fill=(62, 60, 44, 255))
+    d.polygon([(0, 1500), (W, 1250), (W, 1264), (0, 1514)], fill=(104, 108, 74, 255))
+    for k in range(120):
+        x = rnd.randint(0, W)
+        y = 1254 + (W - x) * 0.17 + rnd.randint(0, 14)
+        d.line([(x, y), (x + rnd.randint(-5, 5), y - rnd.randint(8, 26))],
+               fill=(120, 132, 86, rnd.randint(90, 160)), width=2)
+
+    # 柳与桃：一枝春
+    d.line([(60, 1520), (120, 1120), (196, 980)], fill=(60, 48, 36, 255), width=12)
+    for k in range(14):
+        x0 = 100 + k * 10; n = 90 + (k % 4) * 40
+        d.line([(x0, 1040 + (k % 3) * 10), (x0 - (k - 7) * 5, 1040 + (k % 3) * 10 + n)],
+               fill=(96, 118, 66, 110), width=2)
+    d.line([(150, 1080), (250, 980), (330, 940)], fill=(66, 52, 38, 255), width=6)
+    for k in range(8):
+        bx = 200 + k * 18; by = 1010 - k * 10 + rnd.randint(-8, 8)
+        d.line([(150 + (k - 2) * 12, 1080 - (k - 2) * 10), (bx, by)], fill=(66, 52, 38, 230), width=3)
+        d.ellipse([bx - 13, by - 9, bx + 13, by + 9], fill=(208, 140, 130, rnd.randint(130, 190)))
+
+    # 行人：一人往右去，背影，挑一小包
+    px, py = 880, 1360
+    d.ellipse([px - 116, py + 128, px + 130, py + 160], fill=(30, 28, 24, 130))
+    d.ellipse([px - 21, py - 170, px + 21, py - 128], fill=(44, 38, 32, 252))
+    d.polygon([(px - 34, py - 128), (px + 34, py - 128), (px + 42, py + 46), (px - 42, py + 46)],
+              fill=(70, 62, 52, 252))
+    d.polygon([(px - 42, py + 40), (px + 42, py + 40), (px + 52, py + 130), (px - 52, py + 130)],
+              fill=(52, 46, 40, 252))
+    d.line([(px - 34, py - 116), (px - 66, py - 40)], fill=(66, 58, 48, 250), width=12)
+    d.line([(px + 34, py - 116), (px + 62, py - 46)], fill=(66, 58, 48, 250), width=12)
+    d.ellipse([px + 50, py - 60, px + 84, py - 26], fill=(126, 98, 66, 250))   # 小包
+    d.line([(px - 18, py + 128), (px - 26, py + 176)], fill=(32, 28, 24, 255), width=9)
+    d.line([(px + 20, py + 128), (px + 28, py + 176)], fill=(32, 28, 24, 255), width=9)
+
+    sp.caption(d, "卜算子 · 送鲍浩然之浙东", "〔宋〕王观",
+               ["水是眼波横，山是眉峰聚。", "欲问行人去那边？眉眼盈盈处。",
+                "才始送春归，又送君归去。", "若到江南赶上春，千万和春住。"],
+               note="眉眼盈盈处")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

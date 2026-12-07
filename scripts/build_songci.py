@@ -181,6 +181,9 @@ font-variant-numeric:tabular-nums}}
 .pianbr i{{font-style:normal;border-top:1px solid #d8d0c0;flex:1 1 auto}}
 .pianbr::before{{content:"";border-top:1px solid #d8d0c0;width:18px}}
 .citable td.k{{width:5.2em;color:#a6362c;letter-spacing:.06em}}
+.shufa{{margin:14px 0 6px}}
+.shufa img{{width:100%;height:auto;border:1px solid #e3ddd0;border-radius:4px;display:block}}
+.shufa figcaption{{margin-top:8px;font-size:12px;color:#8b8377;letter-spacing:.02em;line-height:1.7}}
 </style>
 </head>"""
 
@@ -304,9 +307,6 @@ def lesson_page(d, svg):
 <section class="v-kid kid">
   <div class="kk">儿 童 版</div>
   <div class="poem">{poem_lines}</div>
-  <div class="scorebox">
-{svg}
-  </div>
 {audio_block}
   <h2>这首诗在说什么</h2>
 {what}
@@ -318,6 +318,11 @@ def lesson_page(d, svg):
   <div class="zirow">
 {zis}
   </div>
+  <h2>书法 · 宋人尚意</h2>
+  <figure class="shufa">
+    <img src="img/shufa{no:03d}.png" alt="{d["title"]} 行书写本" loading="lazy">
+    <figcaption>行书 · 依宋代尚意书风写此词；笔画由开源书法字体所书，非名家手迹</figcaption>
+  </figure>
 </section>
 
 <!-- ================= 家长版 ================= -->
@@ -381,16 +386,8 @@ def pack_rows(clause_rows, rhymes=None, breaks=(), maxlen=12):
 
 def build_lesson(d):
     clauses = clauses_of(d["lines"])
-    sc = [c for c in clauses if c]
-    phrases = phrases_of(sc, d["no"])
-    phrases, rids, brk = pack_rows(phrases, d.get("rows_rhyme"), tuple(d.get("break_before", ())))
-    svgpath = os.path.join(DOCS, "fig", f'线谱-{d["no"]:03d}.svg')
-    build_score(d["title"], f'{d["no"]:03d}', phrases, svgpath, embed=True,
-                rhyme_ids=rids, break_before=tuple(brk), rowh=300)
-    s = open(svgpath, encoding="utf-8").read()
-    s = re.sub(r"^<\?xml[^>]*\?>\s*", "", s).replace("<svg ", '<svg class="tonefig" ', 1)
-    open(os.path.join(DOCS, f'lesson{d["no"]:03d}.html'), "w", encoding="utf-8").write(lesson_page(d, s))
-    return svgpath
+    open(os.path.join(DOCS, f'lesson{d["no"]:03d}.html'), "w", encoding="utf-8").write(lesson_page(d, ""))
+    return None
 
 
 def index_page(lessons):

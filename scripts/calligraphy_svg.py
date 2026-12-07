@@ -10,6 +10,12 @@
 import os, re, sys, importlib.util
 from sealkit import Face, F_XING, F_KAI, seal_svg
 
+def _mark_inner():
+    """取标（叶）的矢量内容，供书法栏名下载用。"""
+    p = os.path.join(ROOT, 'assets', 'mark.svg')
+    svg = open(p, encoding='utf-8').read()
+    return svg[svg.index('>') + 1: svg.rindex('</svg>')]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INK = "#231f1c"
 PAPER = "#f3ecdc"
@@ -88,8 +94,8 @@ def build(title, lines, out, colmax=12):
     nx, ny0 = 74, TOP + 70
     for i, ch in enumerate(note):
         place(ch, nx, ny0 + i * 34, 26, fill="#5d5347", faces=(f_k,))
-    seal_w = 66
-    parts.append(f'<g transform="translate(46,{ny0 + len(note) * 34 + 24}) scale({seal_w/120:.4f})">{seal_svg()}</g>')
+    seal_w = 94
+    parts.append(f'<g transform="translate({74 - 50 * seal_w/100:.2f},{ny0 + len(note) * 34 + 16}) scale({seal_w/100:.4f})">{_mark_inner()}</g>')
 
     parts.append("</svg>")
     svg = "\n".join(parts)

@@ -1,3 +1,8 @@
+## 0.3.5 — 儿童版正文字体升级
+- 汉字改楷体栈（Kaiti SC / STKaiti / AR PL UKai CN / KaiTi），笔画起收清楚，宜蒙学认字；字距 .04em。
+- 拼音改 DejaVu Serif（备 Gentium Plus），带声调字形稳、x-height 够大；字号 12px、色 #6b4b30，与汉字同暖调。
+- 认字拼音 .zpy 同步换栈；430px 三课实测无溢出。
+
 ## 0.3.4 — 标改为「一叶」墨标
 - 弃朱文方印，改用自作墨叶标（脚本 scripts/mark_leaf.py 逐笔生成，非字库、非名家手迹）：叶身淡墨、三缕叶脉、叶尖聚锋、叶根垂柄，叶内不置字。
 - 一份标三处复用：书法栏落款名下（与「润泽 书」同色同轴）、页脚小标 22px、favicon（另出实心叶简版 assets/mark_favicon.svg 备用）。

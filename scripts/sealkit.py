@@ -12,7 +12,9 @@ from fontTools.pens.transformPen import TransformPen
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F_XING = os.path.join(ROOT, "assets", "fonts", "ZhiMangXing-Regular.ttf")
 F_KAI = os.path.join(ROOT, "assets", "fonts", "MaShanZheng-Regular.ttf")  # 毛笔楷书，作回退
-F_SEAL = os.path.join(ROOT, "assets", "fonts", "JFZSKSealScript_V3.ttf")  # 敬峰中山王篆（OFL）
+# 印样字体：一份可换。中山行书（百年纪念版／方圆孙中山）非开源授权，
+# 公开库暂不外嵌；用开源毛笔行楷代，得正版文件后改这一行即可。
+F_SEAL = os.path.join(ROOT, "assets", "fonts", "MaShanZheng-Regular.ttf")
 
 SEAL_RED = "#9e3b28"
 

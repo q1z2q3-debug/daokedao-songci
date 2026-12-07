@@ -1,3 +1,8 @@
+## 0.3.6 — 儿童版按语文课本体例：楷体汉字＋单层 a 拼音，字体内嵌
+- 汉字楷体改为页面内嵌子集（docs/fonts/kai.woff2，178KB，源自 AR PL UKai，Arphic Public License 随附），不再依赖设备本地楷体，安卓/电脑同形。
+- 拼音改用 SIL Andika（OFL，识字教学专用字面：单层 a、g，声调符 āáǎà 全覆盖），子集 14KB 内嵌；字号 13px、色 #5b5049。
+- 课本体例：拼音紧贴汉字之上、每字一格；汉字 27px 楷体、字距 .04em。430px 三课实测无溢出，字体 status=loaded。
+
 ## 0.3.5 — 儿童版正文字体升级
 - 汉字改楷体栈（Kaiti SC / STKaiti / AR PL UKai CN / KaiTi），笔画起收清楚，宜蒙学认字；字距 .04em。
 - 拼音改 DejaVu Serif（备 Gentium Plus），带声调字形稳、x-height 够大；字号 12px、色 #6b4b30，与汉字同暖调。

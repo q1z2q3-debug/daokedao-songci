@@ -1,3 +1,5 @@
+@font-face{font-family:"RunzeKai";src:url("fonts/kai.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"RunzePinyin";src:url("fonts/pinyin.woff2") format("woff2");font-display:swap}
 :root{--ink:#1f2328;--ink2:#4a4f57;--line:#d8d2c4;--paper:#f7f4ec;--red:#9b2d20;--kid:#2f6b57;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);

@@ -222,10 +222,10 @@ font-variant-numeric:tabular-nums}}
 .citable td.k{{width:5.2em;color:#a6362c;letter-spacing:.06em}}
 .pl{{display:flex;justify-content:center;gap:0;margin:0 0 7px}}
 .pc{{display:inline-flex;flex-direction:column;align-items:center;flex:0 0 auto;padding:0 2px;min-width:1.05em}}
-.py{{font-style:normal;font-size:var(--fs,12px);line-height:1.28;color:#6b4b30;letter-spacing:.01em;white-space:nowrap;
-font-family:"DejaVu Serif","Gentium Plus","Times New Roman",Georgia,serif}}
+.py{{font-style:normal;font-size:var(--fs,13px);line-height:1.28;color:#5b5049;letter-spacing:.01em;white-space:nowrap;
+font-family:"RunzePinyin","Andika","DejaVu Serif",Georgia,serif}}
 .hz{{font-size:27px;line-height:1.15;letter-spacing:.04em;
-font-family:"Kaiti SC","STKaiti","AR PL UKai CN",KaiTi,serif}}
+font-family:"RunzeKai","Kaiti SC","STKaiti","AR PL UKai CN",KaiTi,serif}}
 .zpy{{display:block;font-size:12px;color:#6b4b30;letter-spacing:.01em;font-family:"DejaVu Serif","Gentium Plus",Georgia,serif}}
 .shufa{{margin:14px 0 6px}}
 .shufa img{{width:100%;height:auto;border:1px solid #e3ddd0;border-radius:4px;display:block}}

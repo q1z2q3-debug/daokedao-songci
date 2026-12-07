@@ -298,38 +298,81 @@ def bridge(d, cx, y, span, rise, tone=(150, 142, 120), ink=(112, 104, 86), rail=
 
 # ── 人 ────────────────────────────────────────────────────────────────
 
+def _dark(tone, k=0.72):
+    return tuple(int(c * k) for c in tone[:3]) + (255,)
+
+
+def leaf_shape(d, cx, cy, size, tone, angle=0, alpha=255):
+    """五裂掌状叶（梧桐），按 angle 旋转成轮廓多边形。"""
+    import math
+    pts = []
+    for i in range(26):
+        t = i / 25 * math.tau - math.pi / 2
+        # 五裂：以极角做 5 峰调制
+        lobes = 5
+        r = size * (0.24 + 0.80 * (abs(math.cos(lobes / 2 * t)) ** 0.35))
+        pts.append((cx + int(r * math.cos(t + math.radians(angle))),
+                    cy + int(r * math.sin(t + math.radians(angle)))))
+    d.polygon(pts, fill=tone[:3] + (alpha,))
+    # 主脉
+    d.line([(cx, cy), (cx + int(size * 1.0 * math.cos(math.radians(angle))),
+                       cy + int(size * 1.0 * math.sin(math.radians(angle))))],
+           fill=_dark(tone, 0.8), width=max(1, int(size * 0.07)))
+
+
 def figure(d, x, y, h, tone=(48, 44, 40), back=True, staff=False, hat=False):
-    """背影小人：头、颈、窄肩、衣摆开衩、两腿两臂分开画。"""
-    hr = h * 0.072
-    d.ellipse([x - hr, y - h, x + hr, y - h + hr * 2], fill=_tone(tone, 255))
-    d.line([(x, y - h + hr * 2), (x, y - h * 0.865)], fill=_tone(tone, 255), width=max(2, int(h * 0.03)))
-    if hat:
-        d.polygon([(x - hr * 1.7, y - h + hr * 0.6), (x + hr * 1.7, y - h + hr * 0.6),
-                   (x, y - h - hr * 1.1)], fill=_tone(tone, 255))
-    # 上身：肩稍宽，腰收
-    d.polygon([(x - h * 0.088, y - h * 0.855), (x - h * 0.070, y - h * 0.80),
-               (x + h * 0.070, y - h * 0.80), (x + h * 0.088, y - h * 0.855)],
-              fill=_tone(tone, 255))
-    d.polygon([(x - h * 0.082, y - h * 0.80), (x + h * 0.082, y - h * 0.80),
-               (x + h * 0.062, y - h * 0.38), (x - h * 0.062, y - h * 0.38)],
-              fill=_tone(tone, 255))
-    # 下摆：两侧外撇，中间一道开衩
-    d.polygon([(x - h * 0.062, y - h * 0.38), (x - h * 0.004, y - h * 0.38),
-               (x - h * 0.006, y - h * 0.15), (x - h * 0.108, y - h * 0.13)],
-              fill=_tone(tone, 248))
-    d.polygon([(x + h * 0.004, y - h * 0.38), (x + h * 0.062, y - h * 0.38),
-               (x + h * 0.108, y - h * 0.13), (x + h * 0.006, y - h * 0.15)],
-              fill=_tone(tone, 248))
-    # 两腿
+    """背影小人：发髻、斜肩、宽袖、腰带、裙摆开衩、两腿着鞋。"""
+    ink = tone[:3] + (255,)
+    dark = _dark(tone, 0.78)
+    # 头（略椭）与发髻
+    hr = h * 0.051
+    d.ellipse([x - hr, y - h, x + hr, y - h + hr * 2.1], fill=ink)
+    d.ellipse([x - hr * 0.42, y - h - hr * 0.55, x + hr * 0.42, y - h + hr * 0.5], fill=ink)
+    # 颈
+    d.rectangle([x - h * 0.014, y - h + hr * 1.9, x + h * 0.014, y - h * 0.838], fill=ink)
+    # 斜肩 + 上身
+    sy = y - h * 0.825
+    d.polygon([(x - h * 0.052, sy - h * 0.008), (x - h * 0.100, sy + h * 0.020),
+               (x - h * 0.092, sy + h * 0.062), (x + h * 0.092, sy + h * 0.062),
+               (x + h * 0.100, sy + h * 0.020), (x + h * 0.052, sy - h * 0.008)],
+              fill=ink)
+    d.polygon([(x - h * 0.092, sy + h * 0.058), (x + h * 0.092, sy + h * 0.058),
+               (x + h * 0.074, sy + h * 0.185), (x - h * 0.074, sy + h * 0.185)],
+              fill=ink)
+    # 两袖：自肩垂至腰下，袖口外张
     for sgn in (-1, 1):
-        d.polygon([(x + sgn * h * 0.030, y - h * 0.155), (x + sgn * h * 0.062, y - h * 0.155),
-                   (x + sgn * h * 0.050, y - h * 0.012), (x + sgn * h * 0.020, y - h * 0.012)],
-                  fill=_tone(tone, 255))
-    # 两臂
+        d.polygon([(x + sgn * h * 0.092, sy + h * 0.020),
+                   (x + sgn * h * 0.128, sy + h * 0.155),
+                   (x + sgn * h * 0.140, sy + h * 0.255),
+                   (x + sgn * h * 0.086, sy + h * 0.245),
+                   (x + sgn * h * 0.074, sy + h * 0.130)],
+                  fill=ink)
+        # 袖口一道内缘，让袖形立起来
+        d.line([(x + sgn * h * 0.138, sy + h * 0.250), (x + sgn * h * 0.088, sy + h * 0.242)],
+               fill=dark, width=max(1, int(h * 0.006)))
+    # 腰带
+    d.polygon([(x - h * 0.076, sy + h * 0.180), (x + h * 0.076, sy + h * 0.180),
+               (x + h * 0.076, sy + h * 0.206), (x - h * 0.076, sy + h * 0.206)],
+              fill=dark)
+    # 裙摆：A 形外撇，中开衩
+    sk = sy + h * 0.206
+    d.polygon([(x - h * 0.076, sk), (x - h * 0.006, sk),
+               (x - h * 0.010, y - h * 0.215), (x - h * 0.126, y - h * 0.195)], fill=ink)
+    d.polygon([(x + h * 0.006, sk), (x + h * 0.076, sk),
+               (x + h * 0.126, y - h * 0.195), (x + h * 0.010, y - h * 0.215)], fill=ink)
+    # 裙上两道折
     for sgn in (-1, 1):
-        d.line([(x + sgn * h * 0.078, y - h * 0.82), (x + sgn * h * 0.098, y - h * 0.66),
-                (x + sgn * h * 0.092, y - h * 0.42)], fill=_tone(tone, 255),
-               width=max(2, int(h * 0.02)), joint="curve")
+        d.line([(x + sgn * h * 0.030, sk + h * 0.010), (x + sgn * h * 0.052, y - h * 0.210)],
+               fill=dark, width=max(1, int(h * 0.005)))
+    # 腿与鞋
+    for sgn in (-1, 1):
+        d.polygon([(x + sgn * h * 0.026, y - h * 0.150), (x + sgn * h * 0.058, y - h * 0.150),
+                   (x + sgn * h * 0.050, y - h * 0.030), (x + sgn * h * 0.026, y - h * 0.030)],
+                  fill=ink)
+        d.polygon([(x + sgn * h * 0.020, y - h * 0.034), (x + sgn * h * 0.056, y - h * 0.034),
+                   (x + sgn * h * 0.062, y - h * 0.008), (x + sgn * h * 0.018, y - h * 0.008)],
+                  fill=dark)
     if staff:
-        d.line([(x + h * 0.10, y - h * 1.02), (x + h * 0.16, y - h * 0.02)],
-               fill=_tone((120, 100, 76), 255), width=max(3, int(h * 0.014)))
+        d.line([(x + h * 0.135, y - h * 1.00), (x + h * 0.155, y - h * 0.02)],
+               fill=_tone((120, 100, 76), 255), width=max(3, int(h * 0.013)))
+

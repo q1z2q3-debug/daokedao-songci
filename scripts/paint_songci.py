@@ -2671,13 +2671,12 @@ def s43(path):
     img, d = sp.canvas((230, 222, 200))
     _grad(d, (226, 216, 192), (204, 196, 172))
     # 帘：右半边垂着
-    d.rectangle([744, 220, 1250, 244], fill=(146, 134, 112, 240))
-    for pn in range(2):
-        x0 = 748 + pn * 250
-        d.polygon([(x0, 244), (x0 + 244, 244), (x0 + 236, 1180), (x0 + 8, 1180)],
-                  fill=(210, 200, 178, 232))
-        for k in range(5):
-            d.line([(x0 + 30 + k * 44, 260), (x0 + 24 + k * 44, 1176)], fill=(184, 174, 152, 175), width=3)
+    d.rectangle([988, 236, 1268, 258], fill=(150, 138, 114, 240))
+    d.polygon([(992, 258), (1262, 258), (1254, 1120), (1004, 1120)], fill=(212, 202, 180, 236))
+    for k in range(5):
+        xx = 1026 + k * 48
+        d.line([(xx, 270), (xx - 4, 1114)], fill=(186, 176, 154, 185), width=3)
+    d.polygon([(1254, 300), (1274, 296), (1268, 1110), (1252, 1114)], fill=(196, 186, 164, 210))
     # 香炉：金兽
     d.ellipse([180, 1020, 340, 1140], fill=(176, 148, 98, 245))
     d.ellipse([180, 1000, 340, 1060], fill=(198, 168, 112, 245))
@@ -2791,18 +2790,17 @@ def s46(path):
         px = r.randint(60, 760); py = r.randint(1180, 1540)
         d.ellipse([px, py, px + 14, py + 10], fill=(214, 186, 96, 170))
     # 梧桐：一根横枝带叶
-    d.line([(60, 500), (400, 546)], fill=(46, 42, 36, 255), width=14)
-    for k in range(5):
-        bx = 110 + k * 66; by = 516 + k * 8
-        d.line([(bx, by), (bx + 12, by + 74)], fill=(40, 36, 32, 255), width=4)
-        # 掌状叶：五裂
-        for j in range(5):
-            ang = -80 + j * 38
-            import math
-            ux = int(34 * math.cos(math.radians(ang))); uy = int(30 * math.sin(math.radians(ang)))
-            d.ellipse([bx + 12 + ux - 12, by + 74 + uy - 10, bx + 12 + ux + 12, by + 74 + uy + 10],
-                      fill=(52, 58, 44, 225))
-        d.ellipse([bx + 2, by + 68, bx + 24, by + 86], fill=(46, 52, 40, 230))
+    d.line([(52, 486), (410, 540)], fill=(94, 84, 66, 255), width=15)
+    for k in range(3):
+        d.line([(150 + k * 40, 512 + k * 6), (190 + k * 40, 470 + k * 10)], fill=(86, 76, 60, 235), width=3)
+    for k in range(3):
+        bx = 150 + k * 100; by = 522 + k * 10
+        d.line([(bx, by), (bx + 16, by + 66)], fill=(84, 74, 58, 255), width=5)
+        shv.leaf_shape(d, bx + 28, by + 108, 50, (104, 112, 76), angle=6 + k * 8, alpha=238)
+        shv.leaf_shape(d, bx - 14, by + 124, 38, (92, 100, 68), angle=-46 + k * 10, alpha=228)
+    for (lx, ly, la, ls) in [(230, 1470, 22, 30), (330, 1520, -14, 24), (120, 1530, 40, 22)]:
+        shv.leaf_shape(d, lx, ly, ls, (68, 70, 48), angle=la, alpha=210)
+        d.line([(lx, ly), (lx + 3, ly - 8)], fill=(60, 58, 42, 200), width=2)
     # 旧雁
     for k in range(4):
         bx = 520 + k * 40; by = 380 + abs(k - 1.5) * 20

@@ -1412,9 +1412,84 @@ def s15(path):
     sp.save(img, path)
 
 
+
+def s16(path):
+    """西江月·遣兴：松边醉倒——只画松、倒壶、酒渍与满地松针，人留在画外。"""
+    import math, random
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((226, 218, 196))
+
+    for i in range(74):
+        t = i / 73
+        d.rectangle([0, i * 24, W, i * 24 + 24],
+                    fill=(int(240 - 54 * t), int(232 - 52 * t), int(208 - 48 * t), 255))
+
+    # 远坡、地面
+    d.polygon([(0, 1000), (W, 950), (W, 1110), (0, 1110)], fill=(176, 170, 144, 108))
+    d.polygon([(0, 1084), (W, 1044), (W, H), (0, H)], fill=(192, 182, 152, 255))
+    d.polygon([(0, 1240), (W, 1200), (W, H), (0, H)], fill=(180, 170, 142, 255))
+
+    # 松：一干斜出，树干上细枝成簇
+    base, top = (322, 1440), (600, 566)
+    d.line([base, top], fill=(56, 50, 40, 255), width=74)
+    for k in range(15):
+        t = k / 14
+        x = base[0] + (top[0] - base[0]) * t
+        y = base[1] + (top[1] - base[1]) * t
+        d.arc([x - 26, y - 14, x + 26, y + 24], 195, 345, fill=(34, 30, 24, 165), width=5)
+    # 枝：左右交错，末端针簇（下垂式）
+    for (tt, sgn, ln, r) in [(.20, -1, 150, 62), (.34, 1, 190, 72), (.50, -1, 140, 58), (.66, 1, 158, 64), (.82, -1, 112, 46)]:
+        bx = base[0] + (top[0] - base[0]) * tt
+        by = base[1] + (top[1] - base[1]) * tt
+        tipx, tipy = bx + sgn * ln, by - ln * .45
+        d.line([(bx, by), (tipx, tipy)], fill=(56, 50, 40, 255), width=10)
+        for k in range(34):
+            spread = .62
+            ang = (math.pi * (.5 - spread / 2 + spread * (k / 33))) if sgn > 0 else (math.pi * (.5 + spread / 2 - spread * (k / 33)))
+            ln2 = r * (1.0 + .35 * math.sin(k))
+            d.line([(tipx, tipy), (tipx + math.cos(ang) * ln2 * sgn, tipy + math.sin(ang) * ln2 * .55)],
+                   fill=(74, 90, 60, 185), width=3)
+
+    # 树根：根盘与接触影
+    d.ellipse([250, 1386, 420, 1432], fill=(120, 112, 90, 90))
+    for dx in (-40, -10, 22, 50):
+        d.line([(322 + dx, 1436), (322 + dx * 2.4, 1442)], fill=(56, 50, 40, 220), width=9)
+
+    # 松针满地
+    for k in range(46):
+        r2 = random.Random(k)
+        lx = r2.randint(90, 1260)
+        ly = r2.randint(1230, 1520)
+        d.line([(lx, ly), (lx + r2.randint(-18, 18), ly + 13)], fill=(100, 108, 80, 120), width=3)
+
+    # 倒着的酒壶：侧卧，壶口朝外，酒渍一摊
+    gx, gy = 800, 1330
+    # 壶身侧卧：一大一小两球，颈与嘴朝右
+    d.ellipse([gx - 96, gy - 52, gx + 44, gy + 42], fill=(120, 100, 72, 255))
+    d.ellipse([gx - 124, gy - 26, gx - 52, gy + 36], fill=(112, 94, 66, 255))
+    d.polygon([(gx + 20, gy - 40), (gx + 74, gy - 30), (gx + 74, gy - 4), (gx + 18, gy + 2)],
+              fill=(150, 126, 92, 255))
+    d.line([(gx + 62, gy - 28), (gx + 88, gy - 34)], fill=(96, 80, 56, 255), width=7)
+    # 壶盖与嘴斜落
+    d.ellipse([gx + 44, gy - 40, gx + 80, gy - 10], fill=(104, 86, 60, 255))
+    # 酒渍
+    d.ellipse([gx + 20, gy + 26, gx + 240, gy + 84], fill=(134, 116, 84, 62))
+    d.ellipse([gx + 90, gy + 44, gx + 160, gy + 66], fill=(120, 102, 74, 70))
+    # 一条散开的腰带
+    d.line([(gx - 150, gy + 96), (gx - 20, gy + 82)], fill=(150, 138, 118, 200), width=9)
+    d.line([(gx - 20, gy + 82), (gx + 40, gy + 110)], fill=(150, 138, 118, 190), width=8)
+
+    sp.caption(d, "西江月 · 遣兴", "〔宋〕辛弃疾",
+               ["醉里且贪欢笑，要愁那得工夫。", "近来始觉古人书，信着全无是处。",
+                "昨夜松边醉倒，问松我醉何如。", "只疑松动要来扶，以手推松曰去。"],
+               ink=(44, 40, 34), sub=(98, 90, 78), rule=(150, 106, 52),
+               note="以手推松曰去")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12, "013": s13, "014": s14, "015": s15}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015", "016"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12, "013": s13, "014": s14, "015": s15, "016": s16}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

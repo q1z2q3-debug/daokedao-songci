@@ -1311,9 +1311,110 @@ def s14(path):
     sp.save(img, path)
 
 
+
+def s15(path):
+    """清平乐·检校山园书所见：松竹连云、山园梨枣、儿童举竿、老夫静看。"""
+    import math, random
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((222, 224, 208))
+
+    for i in range(74):
+        t = i / 73
+        d.rectangle([0, i * 24, W, i * 24 + 24],
+                    fill=(int(230 - 44 * t), int(232 - 42 * t), int(214 - 40 * t), 255))
+
+    # 连云
+    d.polygon([(0, 770), (250, 640), (520, 730), (800, 610), (1080, 730), (W, 650), (W, 900), (0, 900)],
+              fill=(152, 160, 144, 116))
+    for k in range(6):
+        d.ellipse([k * 250 - 60, 566 + (k % 3) * 28, k * 250 + 160, 632 + (k % 3) * 28],
+                  fill=(210, 214, 202, 140))
+
+    # 松：一干斜上，针簇向下扇形
+    sx, sy = 236, 600
+    d.line([(sx + 30, sy + 60), (sx - 6, 1000)], fill=(52, 56, 44, 255), width=26)
+    branches = [(-96, 168, 70), (88, 130, 62), (-40, 300, 96), (112, 320, 74), (10, 430, 84)]
+    for (dx, dy, r) in branches:
+        bx, by = sx + dx, sy + dy
+        d.line([(sx + 14, sy + dy - 20), (bx, by)], fill=(52, 56, 44, 255), width=9)
+        for k in range(26):
+            ang2 = math.pi * (.12 + .76 * (k / 25))
+            ex = bx + math.cos(ang2) * r * .9
+            ey = by + math.sin(ang2) * r * .55
+            d.line([(bx, by), (ex, ey)], fill=(66, 82, 54, 200), width=3)
+
+    # 竹：三竿，上端叶簇，竿上有节无横档
+    for j, (px, top) in enumerate([(452, 540), (520, 596), (586, 566)]):
+        d.line([(px, top), (px + 10, 1000)], fill=(78, 92, 56, 255), width=10)
+        for seg in range(1, 6):
+            ny = top + seg * 72
+            d.ellipse([px + seg * 1.2 - 7, ny - 3, px + seg * 1.2 + 7, ny + 3], fill=(56, 68, 42, 255))
+        for lf in range(7):
+            yy = top + 16 + lf * 22
+            ln = 56 - lf * 5
+            for sgn in (-1, 1):
+                if random.Random(j * 7 + lf + sgn).randint(0, 3) == 0:
+                    continue
+                d.line([(px + 4, yy), (px + 4 + sgn * ln, yy - 18 - lf * 2)],
+                       fill=(100, 116, 66, 200), width=4)
+
+    # 山园地面
+    d.polygon([(0, 1014), (W, 964), (W, H), (0, H)], fill=(188, 180, 150, 255))
+    d.polygon([(0, 1124), (W, 1084), (W, H), (0, H)], fill=(176, 168, 138, 255))
+
+    # 梨枣两株：冠小而成团，果落在冠内
+    for (tx, ty, col) in [(906, 980, (204, 176, 86)), (1140, 1010, (158, 64, 54))]:
+        d.line([(tx, ty), (tx, 1200)], fill=(72, 58, 42, 255), width=16)
+        d.line([(tx, ty + 60), (tx - 56, ty + 128)], fill=(72, 58, 42, 255), width=9)
+        d.line([(tx, ty + 60), (tx + 58, ty + 132)], fill=(72, 58, 42, 255), width=9)
+        ccx, ccy, cr = tx, ty - 70, 96
+        for k in range(7):
+            ang = k * 0.9
+            ox = ccx + math.cos(ang) * cr * .42
+            oy = ccy + math.sin(ang) * cr * .34
+            d.ellipse([ox - cr * .66, oy - cr * .5, ox + cr * .66, oy + cr * .5], fill=(94, 108, 64, 176))
+        for k in range(8):
+            ang2 = k * 0.78
+            fx = ccx + math.cos(ang2) * cr * .52
+            fy = ccy + math.sin(ang2) * cr * .38
+            r = 10
+            d.ellipse([fx - r, fy - r, fx + r, fy + r], fill=col + (238,))
+
+    # 儿童：举竿侧背
+    cx, cy = 690, 1180
+    d.ellipse([cx - 21, cy - 252, cx + 21, cy - 212], fill=(44, 36, 30, 255))
+    d.ellipse([cx - 29, cy - 240, cx + 29, cy - 200], fill=(38, 30, 26, 255))
+    d.polygon([(cx - 27, cy - 210), (cx + 27, cy - 210), (cx + 35, cy - 96), (cx - 35, cy - 96)],
+              fill=(220, 206, 180, 255))
+    d.polygon([(cx - 35, cy - 112), (cx + 35, cy - 112), (cx + 44, cy - 34), (cx - 44, cy - 34)],
+              fill=(192, 178, 150, 255))
+    d.line([(cx - 20, cy - 34), (cx - 26, cy + 8)], fill=(62, 52, 42, 255), width=7)
+    d.line([(cx + 20, cy - 34), (cx + 27, cy + 8)], fill=(62, 52, 42, 255), width=7)
+    d.line([(cx + 26, cy - 150), (cx + 118, cy - 216)], fill=(214, 198, 172, 255), width=9)
+    d.line([(cx + 20, cy - 250), (cx + 236, cy - 402)], fill=(146, 118, 78, 255), width=7)
+
+    # 老夫：白头，拄杖，背面远立
+    ox, oy = 486, 1140
+    d.ellipse([ox - 18, oy - 240, ox + 18, oy - 204], fill=(54, 46, 40, 255))
+    d.ellipse([ox - 23, oy - 252, ox + 23, oy - 232], fill=(240, 236, 226, 255))
+    d.polygon([(ox - 30, oy - 204), (ox + 30, oy - 204), (ox + 40, oy - 44), (ox - 40, oy - 44)],
+              fill=(150, 142, 132, 255))
+    d.polygon([(ox - 40, oy - 60), (ox + 40, oy - 60), (ox + 50, oy + 12), (ox - 50, oy + 12)],
+              fill=(128, 120, 110, 255))
+    d.line([(ox - 6, oy - 208), (ox - 40, oy - 214)], fill=(150, 142, 132, 255), width=8)
+    d.line([(ox + 34, oy - 158), (ox + 66, oy + 20)], fill=(96, 82, 60, 255), width=7)
+
+    sp.caption(d, "清平乐 · 检校山园书所见", "〔宋〕辛弃疾",
+               ["连云松竹，万事从今足。", "拄杖东家分社肉，白酒床头初熟。",
+                "西风梨枣山园，儿童偷把长竿。", "莫遣旁人惊去，老夫静处闲看。"],
+               ink=(46, 42, 36), sub=(98, 90, 78), rule=(150, 106, 52),
+               note="老夫静处闲看")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12, "013": s13, "014": s14}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12, "013": s13, "014": s14, "015": s15}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

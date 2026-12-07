@@ -6,7 +6,7 @@
 
 体例与《道可道之唐诗》一致：base.css 是骨架，theme.css 是版式层。
 """
-import os, re, glob, importlib.util, json
+import os, shutil, re, glob, importlib.util, json
 from pypinyin import lazy_pinyin, Style
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -156,6 +156,7 @@ def phrases_of(lines, no=None):
 HEAD = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="seal.svg" type="image/svg+xml">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="stylesheet" href="base.css">
@@ -183,6 +184,7 @@ font-variant-numeric:tabular-nums}}
 .citable td.k{{width:5.2em;color:#a6362c;letter-spacing:.06em}}
 .shufa{{margin:14px 0 6px}}
 .shufa img{{width:100%;height:auto;border:1px solid #e3ddd0;border-radius:4px;display:block}}
+.sealmark{{width:34px;height:34px;vertical-align:middle;margin-left:8px;opacity:.9}}
 .shufa figcaption{{margin-top:8px;font-size:12px;color:#8b8377;letter-spacing:.02em;line-height:1.7}}
 </style>
 </head>"""
@@ -320,8 +322,8 @@ def lesson_page(d, svg):
   </div>
   <h2>书法 · 宋人尚意</h2>
   <figure class="shufa">
-    <img src="img/shufa{no:03d}.png" alt="{d["title"]} 行书写本" loading="lazy">
-    <figcaption>行书 · 依宋代尚意书风写此词；笔画由开源书法字体所书，非名家手迹</figcaption>
+    <img src="img/shufa{no:03d}.svg" alt="{d["title"]} 行书写本" loading="lazy">
+    <figcaption>行书 · 依宋代尚意书风写此词，矢量笔画取自开源书法字体，非名家手迹</figcaption>
   </figure>
 </section>
 
@@ -349,7 +351,7 @@ def lesson_page(d, svg):
 
 </div>
 
-<footer><span>{BOOK} · 第{no:03d}课</span><span>一课一首 · 儿童版与家长版对读</span></footer>
+<footer><span>{BOOK} · 第{no:03d}课<img class="sealmark" src="seal.svg" alt="润泽印"></span><span>一课一首 · 儿童版与家长版对读</span></footer>
 </div>
 {JS}
 </body></html>
@@ -405,7 +407,7 @@ def index_page(lessons):
                       f'  <div class="lessons">\n{cards}\n  </div>\n  </div>')
     body = "\n".join(blocks)
     total = len(lessons)
-    html = f"""{HEAD.format(title="润泽说 道可道之宋词 · 蒙学读本", desc="九十九课之宋诗部分：一课一首，拼音声调线谱、田字格、家长版讲义与作者详解。")}
+    html = f"""{HEAD.format(title="润泽说 道可道之宋词 · 蒙学读本", desc="宋词八十课：一课一首，行书书法栏、家长版讲义与词牌小识。")}
 <body><div class="page">
 <div class="top"><span>{BOOK}</span><span>宋词八十课 · 全</span></div>
 <h1>宋　词</h1>
@@ -437,7 +439,7 @@ def index_page(lessons):
   <tr><td class="k">四</td><td>问四句</td><td>家长版四问，孩子答不上来就换一句问。</td></tr>
 </table>
 
-<footer><span>{BOOK}</span><span>全卷八十课 · 完</span></footer>
+<footer><span>{BOOK}<img class="sealmark" src="seal.svg" alt="润泽印"></span><span>全卷八十课 · 完</span></footer>
 </div>
 <script>
 (function(){{
@@ -474,6 +476,9 @@ def index_page(lessons):
 
 
 def main():
+    sd = os.path.join(ROOT, "assets", "seal.svg")
+    if os.path.exists(sd):
+        shutil.copy(sd, os.path.join(DOCS, "seal.svg"))
     lessons = load_lessons()
     for d in lessons:
         d["no_cn"] = f'{d["no"]:03d}'

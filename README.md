@@ -1,7 +1,7 @@
 # 润泽说 道可道之宋词
 
 > 蒙学读本。八十课，四辑各二十课：天真、风景、节令、家国。一课一首，儿童版与家长版对读。
-> 作者：润泽（润泽博士）· 在线读：<https://q1z2q3-debug.github.io/daokedao-songci/> · v0.3.1（三门已开）
+> 作者：润泽（润泽博士）· 在线读：<https://q1z2q3-debug.github.io/daokedao-songci/> · v0.3.2（三门已开）
 
 ## 是什么
 
@@ -9,9 +9,9 @@
 
 - **词牌小识**：每课一张词牌卡，定格字数、句式、别名、宫调（无据写「失考」，不臆补）；
 - **过片小隔**：上下片之间以「下片」暗标分隔，读的时候真停一下；
-- **书法栏**：儿童版最后，按宋代尚意书风竖排写全词，乌丝栏、朱印。
+- **书法栏**：儿童版最后，按宋代尚意书风竖排写全词，乌丝栏、朱印；出图为矢量 SVG，缩放不糊。
 
-其余沿用唐诗卷：一课一首、对读两版、字源三字、主图、点读音频。书法栏的笔画由开源行书字体（志莽行书）所书，页内注明「非名家手迹」，不作伪迹看。
+其余沿用唐诗卷：一课一首、对读两版、字源三字、主图、点读音频。书法栏的笔画由开源行书字体（志莽行书）所书，页内注明「非名家手迹」，不作伪迹看；印样 assets/seal.svg 一份，书法、favicon、页脚共用。
 
 ## 体例
 
@@ -24,7 +24,7 @@
 ```
 book/       母本：选目、体例文件
 scripts/    data_*.py（课数据，唯一内容源）、build_songci.py（装配器）、
-            calligraphy.py（书法栏出图）、paint_songci.py（主图）、
+            calligraphy_svg.py（书法栏出矢量）、sealkit.py（印样与字形路径）、paint_songci.py（主图）、
             pinyin_tone_score.py（旧线谱器，已停用，留档）、
             scenepaint.py（分层作画引擎）
 docs/       站点（GitHub Pages，main:/docs）：index.html、lessonNNN.html、img/主图与书法
@@ -37,7 +37,8 @@ docs/       站点（GitHub Pages，main:/docs）：index.html、lessonNNN.html�
 
 ```bash
 python3 scripts/paint_songci.py 001 002 003      # 出主图 PNG
-python3 scripts/calligraphy.py 001 002 003        # 出书法栏 PNG
+python3 scripts/sealkit.py                        # 出印样 assets/seal.svg
+python3 scripts/calligraphy_svg.py 001 002 003    # 出书法栏 SVG
 python3 scripts/build_songci.py                  # 出 docs 全站（含索引）
 ```
 

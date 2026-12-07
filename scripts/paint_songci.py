@@ -226,9 +226,120 @@ def s3(path):
     sp.save(img, path)
 
 
+def s4(path):
+    """昨夜雨疏风骤：雨后清晨，一卷帘、一背影、一树海棠。"""
+    import math as _m, random
+    from PIL import Image, ImageDraw
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((34, 31, 28))
+    # 室内暖灰，左暗右亮
+    for i in range(90):
+        d.rectangle([0, i * 20, W, i * 20 + 20], fill=(54, 49, 43, max(0, 24 - i // 5)))
+
+    wx0, wy0, wx1, wy1 = 626, 392, 1258, 1272
+    # 窗外雨后青灰
+    for i in range(55):
+        t = i / 54
+        d.rectangle([wx0, wy0 + i * 16, wx1, wy0 + i * 16 + 16],
+                    fill=(int(212 - 46 * t), int(214 - 46 * t), int(198 - 42 * t), 255))
+    d.rectangle([wx0, wy0 + 620, wx1, wy1], fill=(148, 156, 138, 70))
+    for k in range(8):
+        x = wx0 + 24 + k * 84
+        d.ellipse([x, wy0 + 596 + (k % 3) * 16, x + 96, wy0 + 636 + (k % 3) * 16],
+                  fill=(120, 130, 110, 55))
+
+    rnd = random.Random(7)
+    for _ in range(220):
+        x = rnd.randint(wx0 + 6, wx1 - 6)
+        y = rnd.randint(wy0, wy1 - 50)
+        ln = rnd.randint(14, 40)
+        d.line([(x, y), (x - ln * 0.3, y + ln)], fill=(238, 242, 234, rnd.randint(14, 44)), width=1)
+
+    # 海棠枝：自右探入
+    import math
+    def limb(pts, w0):
+        for i in range(len(pts) - 1):
+            d.line([pts[i], pts[i + 1]], fill=(56, 44, 38, 255), width=max(2, w0 - i * 2))
+    limb([(1246, 520), (1120, 552), (1000, 610), (912, 700), (872, 800)], 13)
+    limb([(1120, 552), (1052, 486), (966, 458)], 8)
+    limb([(1000, 610), (946, 586), (880, 600)], 6)
+    limb([(960, 660), (906, 700), (886, 742)], 5)
+
+    def leaflet(cx, cy, s, ang):
+        # 叶片：拉长的椭圆＋叶脉
+        img2 = Image.new("RGBA", (int(s * 2.4), int(s * 1.3)), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(img2)
+        dd.ellipse([0, 0, img2.width - 1, img2.height - 1], fill=(52, 76, 50, 235))
+        dd.line([(4, img2.height // 2), (img2.width - 4, img2.height // 2)], fill=(38, 58, 38, 220), width=2)
+        r = img2.rotate(-ang, expand=True, resample=Image.BICUBIC)
+        img.paste(r, (int(cx - r.width / 2), int(cy - r.height / 2)), r)
+
+    for x, y, s, ang in [(1054, 512, 34, -22), (996, 556, 30, -40), (950, 662, 27, -52),
+                         (896, 746, 24, -64), (1150, 598, 30, 16), (1068, 646, 27, -8),
+                         (1176, 544, 25, 28), (928, 608, 22, -74)]:
+        leaflet(x, y, s, ang)
+
+    def bloom(cx, cy, s):
+        for k in range(5):
+            a = -2.6 + k * 1.13
+            px, py = cx + math.cos(a) * s * 0.78, cy + math.sin(a) * s * 0.7
+            d.ellipse([px - s * 0.5, py - s * 0.44, px + s * 0.5, py + s * 0.44],
+                      fill=(186, 96, 100, 236))
+        d.ellipse([cx - s * 0.2, cy - s * 0.2, cx + s * 0.2, cy + s * 0.2],
+                  fill=(212, 170, 118, 240))
+    for x, y, s in [(1216, 496, 20), (1076, 466, 17), (986, 620, 18), (912, 706, 16),
+                    (1166, 654, 18), (898, 790, 14), (1030, 690, 16), (1196, 604, 14)]:
+        bloom(x, y, s)
+
+    # 窗框
+    frame = (46, 40, 34, 255)
+    d.rectangle([wx0 - 14, wy0 - 14, wx1 + 14, wy1 + 14], outline=frame, width=14)
+    for k in range(1, 4):
+        x = wx0 + (wx1 - wx0) * k / 4
+        d.rectangle([x - 4, wy0, x + 4, wy1], fill=frame)
+    for k in range(1, 3):
+        y = wy0 + (wy1 - wy0) * k / 3
+        d.rectangle([wx0, y - 4, wx1, y + 4], fill=frame)
+
+    # 卷帘：窗上卷起一道竹帘（浅麻色，带篾纹）
+    for k in range(9):
+        y = 330 + k * 8
+        d.line([(wx0 - 30, y), (wx1 + 26, y)], fill=(168, 152, 120, 200), width=3)
+    d.rectangle([wx0 - 30, 320, wx1 + 26, 330], fill=(120, 104, 78, 220))
+
+    # 背影：立窗下，抬手向帘
+    px = 486
+    d.ellipse([px - 46, 792, px + 46, 884], fill=(34, 30, 27, 255))                 # 头
+    d.ellipse([px - 30, 764, px + 16, 806], fill=(28, 24, 22, 255))                 # 髻
+    d.rectangle([px - 22, 872, px + 22, 902], fill=(40, 35, 31, 255))               # 颈
+    d.polygon([(px - 96, 934), (px + 96, 934), (px + 62, 886), (px - 62, 886)],
+              fill=(60, 54, 47, 255))                                               # 肩
+    d.polygon([(px - 96, 934), (px + 96, 934), (px + 86, 1120), (px - 86, 1120)],
+              fill=(56, 50, 44, 255))                                               # 背
+    d.polygon([(px - 86, 1116), (px + 86, 1116), (px + 110, 1336), (px - 104, 1336)],
+              fill=(50, 44, 39, 255))                                               # 裙摆
+    d.line([(px + 84, 966), (px + 128, 906)], fill=(58, 52, 45, 255), width=17)      # 上臂
+    d.line([(px + 128, 906), (px + 152, 852)], fill=(58, 52, 45, 255), width=14)     # 前臂
+    d.ellipse([px + 142, 838, px + 168, 864], fill=(44, 38, 34, 255))                 # 手
+    d.line([(px + 26, 946), (px + 34, 1320)], fill=(74, 66, 57, 120), width=3)
+    d.line([(px - 36, 946), (px - 44, 1310)], fill=(38, 33, 29, 170), width=3)
+    d.line([(px - 88, 940), (px - 100, 1150)], fill=(200, 204, 190, 55), width=6)     # 窗光
+
+    # 地：湿砖反光
+    d.rectangle([0, 1340, W, H], fill=(46, 42, 37, 255))
+    d.ellipse([wx0 + 40, 1360, wx1 - 20, 1444], fill=(198, 204, 190, 10))
+    d.ellipse([wx0 + 120, 1372, wx1 - 100, 1402], fill=(216, 220, 206, 14))
+
+    sp.caption(d, "如梦令 · 昨夜雨疏风骤", "〔宋〕李清照",
+               ["昨夜雨疏风骤，浓睡不消残酒。", "试问卷帘人，却道海棠依旧。",
+                "知否，知否，应是绿肥红瘦。"],
+               note="雨疏风骤 · 海棠依旧")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003"]
-    fns = {"001": s1, "002": s2, "003": s3}
+    which = sys.argv[1:] or ["001", "002", "003", "004"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

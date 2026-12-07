@@ -888,9 +888,97 @@ def s9(path):
     sp.save(img, path)
 
 
+
+def s10(path):
+    """长相思·吴山青：两岸青山夹一江，潮平舟发，泪在两岸。"""
+    import random
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((26, 34, 34))
+
+    # 晨雾天色
+    for i in range(70):
+        t = i / 69
+        d.rectangle([0, i * 20, W, i * 20 + 20],
+                    fill=(int(30 + 70 * t), int(40 + 72 * t), int(42 + 60 * t), 255))
+    for k in range(6):
+        d.ellipse([760 - k * 70, 80 - k * 34, 1400 + k * 70, 620 + k * 54],
+                  fill=(214, 224, 206, 8))
+
+    hz = 566
+    import math
+    def ridge(x0, x1, top, col, amp, phase, alpha=255):
+        pts = [(x0, hz)]
+        n = 96
+        for i in range(n + 1):
+            t = i / n
+            x = x0 + (x1 - x0) * t
+            y = top + amp * (0.6 + 0.4 * math.cos(t * 3.1 + phase)) + 26 * math.sin(t * 7.3 + phase * 2)
+            pts.append((x, y))
+        pts.append((x1, hz))
+        d.polygon(pts, fill=col + (alpha,))
+    # 左山（吴）
+    ridge(-60, 700, 372, (34, 48, 40), 74, 0.4)
+    ridge(-60, 740, 440, (44, 62, 48), 52, 1.9)
+    ridge(-60, 800, 486, (58, 80, 60), 34, 3.4)
+    # 右山（越）
+    ridge(700, W + 60, 366, (34, 48, 40), 76, 5.2)
+    ridge(680, W + 60, 436, (44, 62, 48), 54, 2.7)
+    ridge(620, W + 60, 484, (58, 80, 60), 32, 1.2)
+
+    # 江：静而阔
+    for i in range(70):
+        t = i / 69
+        d.rectangle([0, hz + i * 18, W, hz + i * 18 + 18],
+                    fill=(int(30 + 18 * t), int(44 + 20 * t), int(44 + 16 * t), 255))
+    for k in range(26):
+        y = hz + 26 + k * 44
+        d.line([(40 + k * 16, y), (W - 30 - k * 10, y + 2)], fill=(140, 168, 156, 16), width=2)
+    # 倒影：两山各垂一条影
+    for k in range(22):
+        d.line([(300 - k * 4, hz + k * 12), (640 - k * 2, hz + k * 12)],
+               fill=(26, 40, 36, max(4, 34 - k)), width=34)
+
+    # 舟：一叶将发，桨在
+    bx, by = 748, 968
+    d.polygon([(bx - 88, by), (bx + 88, by), (bx + 66, by + 34), (bx - 66, by + 34)],
+              fill=(52, 42, 32, 250))
+    d.polygon([(bx - 84, by), (bx + 84, by), (bx + 80, by - 9), (bx - 80, by - 9)],
+              fill=(148, 126, 92, 244))
+    d.line([(bx - 88, by + 2), (bx + 88, by + 2)], fill=(172, 150, 110, 200), width=3)
+    d.polygon([(bx - 26, by - 12), (bx + 30, by - 12), (bx + 14, by - 56), (bx - 18, by - 60)],
+              fill=(44, 38, 32, 236))
+    d.ellipse([bx - 20, by - 42, bx + 4, by - 16], fill=(40, 34, 30, 236))
+    d.line([(bx + 64, by - 4), (bx + 140, by - 62)], fill=(108, 84, 58, 244), width=5)
+
+    # 潮已平：船边一道极平的水线
+    d.line([(bx - 170, by + 46), (bx + 190, by + 40)], fill=(196, 208, 190, 60), width=3)
+
+    # 岸：右侧近岸，两人立在潮边（背影小）
+    d.polygon([(1150, 1620), (W + 40, 1500), (W + 40, H), (1090, H)], fill=(38, 40, 32, 255))
+    d.polygon([(1150, 1620), (W + 40, 1500), (W + 40, 1512), (1150, 1632)], fill=(98, 102, 70, 255))
+    for fx, fy, sc in [(1210, 1572, 1.0), (1290, 1556, 0.86)]:
+        d.ellipse([fx - int(19 * sc), fy - int(196 * sc), fx + int(19 * sc), fy - int(156 * sc)],
+                  fill=(36, 31, 27, 250))
+        d.ellipse([fx - int(13 * sc), fy - int(204 * sc), fx + int(11 * sc), fy - int(184 * sc)],
+                  fill=(34, 29, 25, 250))
+        d.polygon([(fx - int(32 * sc), fy - int(156 * sc)), (fx + int(32 * sc), fy - int(156 * sc)),
+                   (fx + int(40 * sc), fy - int(26 * sc)), (fx - int(40 * sc), fy - int(26 * sc))],
+                  fill=(52, 47, 41, 252))
+        d.line([(fx - int(12 * sc), fy - int(26 * sc)), (fx - int(14 * sc), fy + int(6 * sc))],
+               fill=(30, 27, 23, 255), width=max(4, int(8 * sc)))
+        d.line([(fx + int(12 * sc), fy - int(26 * sc)), (fx + int(14 * sc), fy + int(6 * sc))],
+               fill=(30, 27, 23, 255), width=max(4, int(8 * sc)))
+
+    sp.caption(d, "长相思 · 吴山青", "〔宋〕林逋",
+               ["吴山青，越山青，", "两岸青山相送迎。谁知离别情？",
+                "君泪盈，妾泪盈，", "罗带同心结未成。江头潮已平。"],
+               note="潮已平")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

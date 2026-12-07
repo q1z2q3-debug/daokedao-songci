@@ -406,7 +406,7 @@ def lesson_page(d, svg):
     audio_src = ""
     if has_audio:
         os.makedirs(os.path.join(_root, "docs", "audio"), exist_ok=True)
-        _name = os.path.basename(_hits[0])
+        _name = f"lesson{no:03d}.mp3"
         _sh.copyfile(_hits[0], os.path.join(_root, "docs", "audio", _name))
         audio_src = f"audio/{_name}"
     audio_block = (f"""  <div class="audiorow"><div class="audlab">朗 诵 · 报题起头，一句一顿，一气读下来</div>

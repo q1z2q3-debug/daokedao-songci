@@ -791,9 +791,106 @@ def s8(path):
     sp.save(img, path)
 
 
+
+def s9(path):
+    """浣溪沙·一曲新词酒一杯：夕照小园，旧亭一角，落花满径，归燕一双，独影徘徊。"""
+    import random
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((46, 36, 32))
+
+    for i in range(80):
+        t = i / 79
+        d.rectangle([0, i * 22, W, i * 22 + 22],
+                    fill=(int(50 + 40 * t), int(38 + 32 * t), int(34 + 22 * t), 255))
+    for k in range(8):
+        d.ellipse([1080 - k * 60, 120 - k * 30, 1440 + k * 60, 640 + k * 50],
+                  fill=(238, 168, 100, 8))
+    d.ellipse([1206, 250, 1306, 330], fill=(250, 198, 128, 46))
+
+    # 远树：高低错落，两层虚影
+    rnd = random.Random(23)
+    for k in range(16):
+        x = 560 + k * 50; y = 500 + rnd.randint(-26, 26)
+        s2 = rnd.randint(56, 84)
+        d.ellipse([x, y, x + s2 * 1.3, y + s2 * 0.7], fill=(44, 36, 30, 190))
+    for k in range(12):
+        x = 620 + k * 62; y = 560 + rnd.randint(-18, 18)
+        d.ellipse([x, y, x + 90, y + 44], fill=(38, 32, 26, 150))
+
+    # 园地
+    d.rectangle([0, 700, W, H], fill=(54, 46, 38, 255))
+    for i in range(24):
+        d.ellipse([-60 + i * 62, 706 + (i % 3) * 20, 200 + i * 62, 786 + (i % 3) * 22],
+                  fill=(160, 118, 74, 14))
+
+    # 旧亭一角：右侧远处，只露重檐与两柱
+    tx, ty = 1096, 790
+    d.rectangle([tx - 96, ty - 210, tx + 96, ty + 40], fill=(60, 48, 38, 245))
+    d.polygon([(tx - 130, ty - 210), (tx + 130, ty - 210), (tx + 74, ty - 276), (tx - 74, ty - 276)],
+              fill=(50, 40, 30, 245))
+    d.polygon([(tx - 96, ty - 272), (tx + 96, ty - 272), (tx + 52, ty - 322), (tx - 52, ty - 322)],
+              fill=(44, 34, 26, 245))
+    d.line([(tx - 134, ty - 208), (tx + 134, ty - 208)], fill=(128, 96, 58, 210), width=4)
+    for k in range(2):
+        d.rectangle([tx - 70 + k * 96, ty - 200, tx - 62 + k * 96, ty + 36], fill=(42, 34, 28, 235))
+    d.rectangle([tx - 96, ty + 34, tx + 96, ty + 50], fill=(32, 27, 23, 250))
+
+    # 花径：自亭前斜向左下
+    d.polygon([(1040, 900), (1136, 900), (772, 1580), (588, 1580)], fill=(56, 48, 38, 250))
+    for k in range(7):
+        d.line([(1030 - k * 14, 916 + k * 6), (640 + k * 16, 1560)], fill=(70, 60, 48, 110), width=2)
+
+    # 落花：径上零红
+    for k in range(170):
+        x = rnd.randint(40, 1260); y = rnd.randint(720, 1700)
+        s2 = rnd.randint(4, 8)
+        d.ellipse([x, y, x + s2, y + int(s2 * 0.7)], fill=(204, 124, 106, rnd.randint(40, 130)))
+
+    # 归燕：两笔横扫的长翼，尖端收细
+    def swallow(x, y, s2, flip=1):
+        for k in range(3):
+            w = max(1, int(s2 * 0.09) - k * 1)
+            d.line([(x, y), (x + flip * s2 * 0.62, y - s2 * 0.30 - k * s2 * 0.14)],
+                   fill=(26, 22, 19, 250), width=w + 2)
+            d.line([(x + flip * s2 * 0.62, y - s2 * 0.30 - k * s2 * 0.14),
+                    (x + flip * s2 * 1.62, y - s2 * 0.02 + k * s2 * 0.06)],
+                   fill=(26, 22, 19, 248), width=max(1, w))
+            d.line([(x, y), (x + flip * s2 * 0.55, y + s2 * 0.22 + k * s2 * 0.1)],
+                   fill=(32, 27, 23, 244), width=max(1, w))
+            d.line([(x + flip * s2 * 0.55, y + s2 * 0.22 + k * s2 * 0.1),
+                    (x + flip * s2 * 1.5, y + s2 * 0.5 + k * s2 * 0.06)],
+                   fill=(32, 27, 23, 240), width=max(1, w - 1))
+        d.ellipse([x - 3, y - 4, x + 5, y + 4], fill=(24, 20, 18, 250))
+        d.line([(x + flip * s2 * 1.5, y - s2 * 0.1), (x + flip * s2 * 2.0, y - s2 * 0.02)],
+               fill=(28, 24, 20, 246), width=3)
+    swallow(880, 592, 52, 1)
+    swallow(1040, 690, 38, 1)
+
+    # 独影：径上背身，衣沉
+    px = 700
+    d.ellipse([px - 120, 1500, px + 130, 1544], fill=(26, 22, 20, 130))
+    d.ellipse([px - 46, 1044, px + 46, 1112], fill=(210, 196, 178, 245))   # 肩
+    d.ellipse([px - 22, 1000, px + 22, 1044], fill=(44, 38, 32, 250))       # 头
+    d.ellipse([px - 14, 992, px + 12, 1012], fill=(40, 34, 28, 250))        # 髻
+    d.polygon([(px - 46, 1108), (px + 46, 1108), (px + 58, 1310), (px - 58, 1310)],
+              fill=(222, 212, 196, 244))
+    d.polygon([(px - 58, 1304), (px + 58, 1304), (px + 70, 1500), (px - 70, 1500)],
+              fill=(52, 46, 40, 248))
+    d.line([(px - 46, 1124), (px - 62, 1290)], fill=(212, 202, 186, 240), width=12)
+    d.line([(px + 46, 1124), (px + 62, 1290)], fill=(212, 202, 186, 240), width=12)
+    d.line([(px - 18, 1498), (px - 26, 1546)], fill=(30, 26, 22, 255), width=9)
+    d.line([(px + 20, 1498), (px + 28, 1546)], fill=(30, 26, 22, 255), width=9)
+
+    sp.caption(d, "浣溪沙 · 一曲新词酒一杯", "〔宋〕晏殊",
+               ["一曲新词酒一杯，去年天气旧亭台。", "夕阳西下几时回？",
+                "无可奈何花落去，似曾相识燕归来。", "小园香径独徘徊。"],
+               note="花落去 · 燕归来")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

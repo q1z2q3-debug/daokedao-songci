@@ -412,6 +412,10 @@ def lesson_page(d, svg):
             _ver = "0"
         _name = f"lesson{no:03d}-v{_ver}.mp3"
         _sh.copyfile(_hits[0], os.path.join(_root, "docs", "audio", _name))
+        # 只留当前版本，旧版同名文件清掉，免得仓库里堆一摞
+        for _old in _glob.glob(os.path.join(_root, "docs", "audio", f"lesson{no:03d}-v*.mp3")):
+            if os.path.basename(_old) != _name:
+                os.remove(_old)
         audio_src = f"audio/{_name}"
     audio_block = (f"""  <div class="audiorow"><div class="audlab">朗 诵 · 报题起头，一句一顿，一气读下来</div>
     <div class="audwrap">

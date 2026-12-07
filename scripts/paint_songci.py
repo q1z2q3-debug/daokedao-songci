@@ -1209,9 +1209,111 @@ def s13(path):
     sp.save(img, path)
 
 
+
+def s14(path):
+    """鹧鸪天·代人赋：晚日寒鸦、柳塘新绿、小红楼阑干、远山遮断。"""
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((236, 224, 200))
+
+    for i in range(74):
+        t = i / 73
+        d.rectangle([0, i * 24, W, i * 24 + 24],
+                    fill=(int(246 - 54 * t), int(230 - 52 * t), int(200 - 46 * t), 255))
+
+    # 远山：两重，把「山遮断」写出来
+    d.polygon([(0, 690), (210, 552), (440, 658), (700, 516), (980, 640), (1230, 566), (W, 656), (W, 860), (0, 860)],
+              fill=(102, 114, 112, 128))
+    d.polygon([(0, 792), (250, 692), (530, 770), (830, 700), (1110, 786), (W, 726), (W, 900), (0, 900)],
+              fill=(74, 86, 86, 180))
+
+    # 晚日
+    sx, sy, sr = 1000, 292, 88
+    for k in range(7):
+        d.ellipse([sx - sr - k * 22, sy - sr - k * 22, sx + sr + k * 22, sy + sr + k * 22],
+                  fill=(226, 178, 132, 12))
+    d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(232, 186, 138, 246))
+
+    # 寒鸦三只：两笔长翼带身
+    for (bx, by, sc) in [(262, 392, 1.0), (372, 336, .74), (452, 396, .58)]:
+        q = 13 * sc
+        d.line([(bx - q, by - q * .5), (bx, by + q * .12)], fill=(32, 32, 30, 255), width=max(2, int(3 * sc)))
+        d.line([(bx + q, by - q * .58), (bx, by + q * .12)], fill=(32, 32, 30, 255), width=max(2, int(3 * sc)))
+        d.ellipse([bx - 3, by, bx + 3, by + 7], fill=(32, 32, 30, 255))
+
+    # 岸与塘
+    d.rectangle([0, 1016, W, 1310], fill=(150, 162, 150, 255))
+    for k in range(10):
+        d.line([(0, 1034 + k * 27), (W, 1024 + k * 27)], fill=(172, 182, 170, 78), width=3)
+    # 倒影（山与日）
+    for k in range(22):
+        d.line([(0, 1046 + k * 12), (W, 1042 + k * 12)], fill=(96, 108, 104, 16), width=8)
+
+    # 柳：主干斜出，枝条自高处垂落成弧
+    lx, ly = 170, 700
+    d.line([(lx + 18, ly), (lx - 4, 1014)], fill=(56, 60, 46, 255), width=20)
+    d.line([(lx + 10, ly + 10), (lx + 92, ly + 96)], fill=(56, 60, 46, 255), width=12)
+    d.line([(lx + 2, ly + 40), (lx - 76, ly + 140)], fill=(56, 60, 46, 255), width=10)
+    import math
+    for j in range(9):
+        ax = lx - 78 + j * 20
+        ay = ly + 30 + (j % 3) * 46
+        L = 190 + (j % 4) * 40
+        for st in range(14):
+            t = st / 13
+            d.ellipse([ax + math.sin(t * 3.0) * 12 - 4, ay + t * L, ax + math.sin(t * 3.0) * 12 + 4, ay + t * L + 12],
+                      fill=(104, 126, 68, 190))
+        d.arc([ax - 34, ay + L - 40, ax + 34, ay + L + 26], 210, 330, fill=(104, 126, 68, 150), width=3)
+
+    # 小红楼：一座两层小楼，立在水岸边
+    bx0, bx1, by0, by1 = 812, 1136, 962, 1300
+    d.rectangle([bx0, by0, bx1, by1], fill=(164, 78, 56, 255))
+    d.polygon([(bx0 - 30, by0), (bx1 + 30, by0), (bx1 + 6, by0 - 52), (bx0 - 6, by0 - 52)],
+              fill=(110, 50, 38, 255))
+    d.rectangle([bx0 + 42, by0 + 44, bx1 - 42, by0 + 196], fill=(226, 204, 168, 244))
+    for k in range(3):
+        d.line([(bx0 + 42 + k * 68, by0 + 44), (bx0 + 42 + k * 68, by0 + 196)], fill=(126, 58, 42, 255), width=4)
+    d.line([(bx0 + 42, by0 + 120), (bx1 - 42, by0 + 120)], fill=(126, 58, 42, 255), width=4)
+    # 阑干：楼前临水一面
+    ry = 1216
+    d.line([(bx0 - 14, ry), (bx1 + 14, ry)], fill=(92, 40, 30, 255), width=8)
+    for k in range(10):
+        x = bx0 - 8 + k * 38
+        d.line([(x, ry), (x, ry + 84)], fill=(92, 40, 30, 255), width=6)
+    d.line([(bx0 - 14, ry + 84), (bx1 + 14, ry + 84)], fill=(92, 40, 30, 255), width=6)
+
+    # 倚阑人：侧背，单手扶栏，一直望山
+    px, py = 900, 1212
+    d.ellipse([px - 17, py - 196, px + 17, py - 162], fill=(42, 32, 34, 255))
+    d.ellipse([px - 19, py - 170, px + 19, py - 152], fill=(28, 22, 24, 255))
+    d.polygon([(px - 26, py - 162), (px + 26, py - 162), (px + 34, py - 46), (px - 34, py - 46)],
+              fill=(204, 196, 184, 255))
+    d.polygon([(px - 34, py - 64), (px + 34, py - 64), (px + 44, py + 8), (px - 44, py + 8)],
+              fill=(182, 174, 164, 255))
+    d.line([(px + 22, py - 108), (px + 52, py - 6)], fill=(214, 206, 194, 255), width=9)
+
+    # 前景地：几丛草、两块石头
+    d.rectangle([0, 1310, W, H], fill=(186, 172, 144, 255))
+    import random as _r
+    for k in range(26):
+        gx = _r.Random(k).randint(20, 1300)
+        gy = 1400 + _r.Random(k + 5).randint(0, 300)
+        for q in range(3):
+            d.line([(gx, gy), (gx + (q - 1) * 7, gy - 22 - q % 2 * 8)], fill=(150, 142, 112, 150), width=3)
+    for (ex, ey, er) in [(300, 1560, 34), (980, 1660, 26)]:
+        d.ellipse([ex - er, ey - er * 0.6, ex + er, ey + er * 0.5], fill=(160, 148, 122, 255))
+        d.line([(ex - er, ey + er * 0.1), (ex + er * .6, ey - er * .1)], fill=(136, 126, 102, 200), width=3)
+
+    sp.caption(d, "鹧鸪天 · 代人赋", "〔宋〕辛弃疾",
+               ["晚日寒鸦一片愁，柳塘新绿却温柔。", "若教眼底无离恨，不信人间有白头。",
+                "肠已断，泪难收，相思重上小红楼。", "情知已被山遮断，频倚阑干不自由。"],
+               ink=(48, 42, 38), sub=(96, 86, 76), rule=(150, 106, 52),
+               note="情知已被山遮断")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12, "013": s13}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8, "009": s9, "010": s10, "011": s11, "012": s12, "013": s13, "014": s14}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

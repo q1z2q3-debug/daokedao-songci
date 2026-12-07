@@ -36,6 +36,37 @@ def load_lessons():
     return out
 
 
+def pinyin_of(no, text):
+    """按句取拼音（带调号）：先整句取，借上下文定多音；再用 PYFIX 逐字校正。"""
+    from pypinyin import lazy_pinyin, Style
+    chs = [c for c in text if not re.match(r"[，。？！；、　 ·]", c)]
+    pys = lazy_pinyin(text, style=Style.TONE)
+    if len(pys) != len(chs):
+        pys = [lazy_pinyin(c, style=Style.TONE)[0] if lazy_pinyin(c) else "" for c in chs]
+    out = []
+    for c, py in zip(chs, pys):
+        fix = PYFIX.get((no, c))
+        out.append((c, fix[0] if fix else py))
+    return out
+
+
+def poem_with_pinyin(d):
+    """儿童版正文：一行拼音、一行汉字，逐字对齐。"""
+    html = []
+    for c in clauses_of(d["lines"]):
+        if c == "":
+            html.append('<div class="pianbr"><i>下　片</i></div>')
+            continue
+        pairs = pinyin_of(d["no"], c)
+        n = max(1, len(pairs))
+        fs = min(15, max(9, 330 / n * 0.62))
+        cells = "".join(
+            f'<span class="pc"><i class="py">{py}</i><b class="hz">{ch}</b></span>'
+            for ch, py in pairs)
+        html.append(f'<div class="pl" style="--fs:{fs:.1f}px">{cells}</div>')
+    return "\n".join(html)
+
+
 def clauses_of(lines):
     """按句读切成「一句一谱」：一行不超七字，谱面才不挤。"""
     out = []
@@ -49,6 +80,12 @@ def clauses_of(lines):
 
 # 多音字校订：键为（课号, 字），值为（拼音, 调号）。每课只改第一次出现。
 PYFIX = {
+    (1, "兴"): ("xìng", 4),
+    (2, "亡"): ("wú", 2),
+    (2, "剥"): ("bāo", 1),
+    (2, "发"): ("fà", 4),
+    (3, "长"): ("cháng", 2),
+    (3, "似"): ("sì", 4),
     (1, "宿"): ("sù", 4),
     (8, "亡"): ("wú", 2),
     (8, "剥"): ("bāo", 1),
@@ -97,6 +134,7 @@ PYFIX = {
     (1, "兴"): ("xìng", 4),
     (2, "亡"): ("wú", 2),
     (2, "剥"): ("bāo", 1),
+    (2, "发"): ("fà", 4),
     (2, "媪"): ("ǎo", 3),
     (3, "阙"): ("què", 4),
     (3, "绮"): ("qǐ", 3),
@@ -182,6 +220,11 @@ font-variant-numeric:tabular-nums}}
 .pianbr i{{font-style:normal;border-top:1px solid #d8d0c0;flex:1 1 auto}}
 .pianbr::before{{content:"";border-top:1px solid #d8d0c0;width:18px}}
 .citable td.k{{width:5.2em;color:#a6362c;letter-spacing:.06em}}
+.pl{{display:flex;justify-content:center;gap:0;margin:0 0 7px}}
+.pc{{display:inline-flex;flex-direction:column;align-items:center;flex:0 0 auto;padding:0 2px;min-width:1.05em}}
+.py{{font-style:normal;font-size:var(--fs,13px);line-height:1.25;color:#8a6a4a;letter-spacing:0;white-space:nowrap}}
+.hz{{font-size:27px;line-height:1.15;letter-spacing:.02em}}
+.zpy{{display:block;font-size:12px;color:#8a6a4a;letter-spacing:0}}
 .shufa{{margin:14px 0 6px}}
 .shufa img{{width:100%;height:auto;border:1px solid #e3ddd0;border-radius:4px;display:block}}
 .sealmark{{width:34px;height:34px;vertical-align:middle;margin-left:8px;opacity:.9}}
@@ -246,17 +289,13 @@ JS = """<script>
 def lesson_page(d, svg):
     no = d["no"]
     tag_html = "".join(f'<span class="tag">{t}</span>' for t in d["tags"])
-    poem_lines = ""
-    for c in clauses_of(d["lines"]):
-        if c == "":
-            poem_lines += '<div class="pianbr"><i>下　片</i></div>'
-        else:
-            poem_lines += f'<div>{c}</div>'
+    poem_lines = poem_with_pinyin(d)
 
     what = "\n".join(f"  <p>{p}</p>" for p in d["kid"]["what"])
     steps = "\n".join(f'    <li><b>{a}</b>{b}</li>' for a, b in d["kid"]["steps"])
     zis = "\n".join(
-        f'    <div class="zibox"><span class="z">{c}</span><span class="s">{s}</span></div>'
+        f'    <div class="zibox"><span class="zpy">{pinyin_of(d["no"], c)[0][1]}</span>'
+        f'<span class="z">{c}</span><span class="s">{s}</span></div>'
         for c, s in d["kid"]["zi"])
     why = "\n".join(f"  <p>{p}</p>" for p in d["par"]["why"])
     struct = "\n".join(

@@ -12,7 +12,7 @@ from fontTools.pens.transformPen import TransformPen
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F_XING = os.path.join(ROOT, "assets", "fonts", "ZhiMangXing-Regular.ttf")
 F_KAI = os.path.join(ROOT, "assets", "fonts", "MaShanZheng-Regular.ttf")  # 毛笔楷书，作回退
-F_SEAL = "/usr/share/fonts/truetype/arphic/ukai.ttc"
+F_SEAL = os.path.join(ROOT, "assets", "fonts", "JFZSKSealScript_V3.ttf")  # 敬峰中山王篆（OFL）
 
 SEAL_RED = "#9e3b28"
 
@@ -80,10 +80,10 @@ def seal_svg(size=120, chars=("润", "泽")):
         k = gsize / max(bb[2] - bb[0], bb[3] - bb[1])
         cx = size / 2
         cy = (size - inner) / 2 + cell * (i + 0.5)
-        x = cx - (bb[0] + bb[2]) / 2 * k
-        y = cy - (bb[1] + bb[3]) / 2 * k
-        parts.append(f'<path d="{d}" fill="#f3ecdc" transform="translate({x:.2f},{y:.2f}) '
-                     f'scale({k:.4f})"/>')
+        gx, gy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
+        # 字体坐标 y 向上，SVG y 向下：纵向取负，字才不倒
+        parts.append(f'<path d="{d}" fill="#f3ecdc" transform="translate({cx - gx * k:.2f},{cy + gy * k:.2f}) '
+                     f'scale({k:.4f},{-k:.4f})"/>')
     parts.append("</svg>")
     return "\n".join(parts)
 

@@ -709,9 +709,91 @@ def s7(path):
     sp.save(img, path)
 
 
+
+def s8(path):
+    """采桑子·轻舟短棹西湖好：长堤芳草，绿水逶迤，小舟不觉移，沙禽掠岸。"""
+    import random, math
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((24, 34, 36))
+
+    # 天：晨光淡青，自上而下渐亮
+    for i in range(60):
+        t = i / 59
+        d.rectangle([0, i * 16, W, i * 16 + 16],
+                    fill=(int(28 + 62 * t), int(40 + 66 * t), int(44 + 52 * t), 255))
+    for k in range(7):
+        d.ellipse([900 - k * 60, 60 - k * 30, 1420 + k * 60, 560 + k * 54],
+                  fill=(214, 220, 198, 7))
+
+    hz = 520
+    # 远岸：淡墨一线
+    d.rectangle([0, hz - 26, W, hz], fill=(96, 112, 96, 255))
+    for k in range(12):
+        x = 640 + k * 70
+        d.ellipse([x, hz - 44, x + 120, hz - 6], fill=(88, 104, 88, 150))
+
+    # 远岸树影与一角亭：隐隐笙歌处
+    for k in range(9):
+        x = 660 + k * 76
+        d.ellipse([x, 452, x + 96, 512], fill=(46, 58, 48, 230))
+    d.polygon([(1150, 508), (1186, 452), (1222, 508)], fill=(40, 50, 42, 240))
+    d.rectangle([1160, 500, 1212, 520], fill=(42, 52, 44, 240))
+    d.line([(1186, 448), (1186, 430)], fill=(42, 52, 44, 240), width=4)
+
+    # 水：琉璃，静得发亮
+    for i in range(90):
+        t = i / 89
+        d.rectangle([0, hz + i * 20, W, hz + i * 20 + 20],
+                    fill=(int(28 + 22 * t), int(48 + 26 * t), int(48 + 20 * t), 255))
+    for k in range(26):
+        y = hz + 40 + k * 46
+        d.line([(60 + k * 20, y), (W - 40 - k * 12, y + 2)], fill=(126, 156, 148, 18), width=2)
+    # 芳草长堤：近岸细带，自左下斜向右上
+    d.polygon([(0, 1600), (W, 1360), (W, 1408), (0, 1648)], fill=(90, 96, 68, 255))
+    d.polygon([(0, 1600), (W, 1360), (W, 1374), (0, 1614)], fill=(126, 134, 92, 255))
+    rnd = random.Random(31)
+    for k in range(130):
+        x = rnd.randint(0, W)
+        y = 1364 + (W - x) * 0.2 - rnd.randint(0, 16)
+        d.line([(x, y), (x + rnd.randint(-6, 6), y - rnd.randint(7, 24))],
+               fill=(136, 152, 98, rnd.randint(90, 170)), width=2)
+    # 轻舟：一叶，短棹
+    bx, by = 690, 1112
+    d.polygon([(bx - 96, by), (bx + 96, by), (bx + 74, by + 40), (bx - 74, by + 40)],
+              fill=(58, 46, 34, 250))
+    d.polygon([(bx - 92, by), (bx + 92, by), (bx + 88, by - 10), (bx - 88, by - 10)],
+              fill=(150, 128, 92, 245))
+    d.line([(bx - 96, by + 2), (bx + 96, by + 2)], fill=(176, 154, 112, 200), width=3)
+    # 舟中人：小蓬与小影
+    d.polygon([(bx - 34, by - 12), (bx + 30, by - 12), (bx + 16, by - 62), (bx - 20, by - 66)],
+              fill=(46, 42, 36, 235))
+    d.ellipse([bx - 24, by - 44, bx + 4, by - 18], fill=(40, 36, 32, 235))
+    d.line([(bx + 70, by - 6), (bx + 150, by - 74)], fill=(112, 88, 60, 245), width=5)  # 棹
+
+    # 微动涟漪：船边五六圈
+    for k in range(4):
+        d.arc([bx - 120 - k * 22, by + 16 + k * 8, bx + 120 + k * 22, by + 60 + k * 8],
+              200, 340, fill=(176, 192, 176, 60), width=2)
+
+    # 沙禽：掠岸而飞，三两只
+    def bird(x, y, s2, flip=1):
+        d.line([(x, y), (x + flip * s2 * 0.9, y - s2 * 0.5)], fill=(18, 26, 24, 250), width=max(2, int(s2 * 0.16)))
+        d.line([(x, y), (x + flip * s2 * 0.9, y + s2 * 0.32)], fill=(18, 26, 24, 250), width=max(2, int(s2 * 0.16)))
+        d.line([(x - flip * s2 * 0.4, y + s2 * 0.1), (x + flip * s2 * 1.1, y + s2 * 0.34)],
+               fill=(24, 32, 28, 230), width=max(2, int(s2 * 0.12)))
+    for x, y, s2, fl in [(1080, 760, 34, 1), (1176, 800, 26, 1), (1010, 826, 20, 1), (1264, 742, 22, -1)]:
+        bird(x, y, s2, fl)
+
+    sp.caption(d, "采桑子 · 轻舟短棹西湖好", "〔宋〕欧阳修",
+               ["轻舟短棹西湖好，绿水逶迤。", "芳草长堤，隐隐笙歌处处随。",
+                "无风水面琉璃滑，不觉船移。", "微动涟漪，惊起沙禽掠岸飞。"],
+               note="不觉船移")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007", "008"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7, "008": s8}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

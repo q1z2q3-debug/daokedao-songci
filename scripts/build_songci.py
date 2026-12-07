@@ -399,16 +399,23 @@ def lesson_page(d, svg):
     if d["par"].get("note"):
         tili = (f'  <h2>给家长的一句</h2>\n  <div class="gloss">{d["par"]["note"]}</div>')
 
-    import glob as _glob
-    has_audio = bool(_glob.glob(os.path.join(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__))), "音频", f"第{no:03d}课-*-朗诵.mp3")))
-    audio_block = ("""  <div class="audiorow"><div class="audlab">朗 诵 · 报题起头，一句一顿，一气读下来</div>
+    import glob as _glob, shutil as _sh
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _hits = sorted(_glob.glob(os.path.join(_root, "音频", f"第{no:03d}课-*-朗诵.mp3")))
+    has_audio = bool(_hits)
+    audio_src = ""
+    if has_audio:
+        os.makedirs(os.path.join(_root, "docs", "audio"), exist_ok=True)
+        _name = os.path.basename(_hits[0])
+        _sh.copyfile(_hits[0], os.path.join(_root, "docs", "audio", _name))
+        audio_src = f"audio/{_name}"
+    audio_block = (f"""  <div class="audiorow"><div class="audlab">朗 诵 · 报题起头，一句一顿，一气读下来</div>
     <div class="audwrap">
       <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
       <div class="audbar"><i></i></div>
       <span class="audtime">--:--</span>
     </div>
-    <audio preload="metadata"></audio></div>
+    <audio preload="metadata" src="{audio_src}"></audio></div>
 """ if has_audio else "")
 
     return f"""{HEAD.format(title=f'第{no:03d}课 {d["title"]} · 儿童版／家长版 · 润泽说 道可道之宋词',

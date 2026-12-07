@@ -572,9 +572,146 @@ def s6(path):
     sp.save(img, path)
 
 
+
+def s7(path):
+    """阮郎归·初夏：绿槐高柳，碧纱棋声，小荷翻、榴花燃，玉盆弄清泉。"""
+    import random, math
+    W, H = sp.W, sp.H
+    img, d = sp.canvas((30, 36, 30))
+
+    # 初夏上午的柔光
+    for i in range(80):
+        t = i / 79
+        d.rectangle([0, i * 22, W, i * 22 + 22],
+                    fill=(int(38 + 46 * t), int(44 + 52 * t), int(36 + 34 * t), 255))
+    for k in range(6):
+        d.ellipse([760 - k * 60, 80 - k * 30, 1400 + k * 60, 660 + k * 50],
+                  fill=(255, 244, 204, 8))
+
+    # 院中静水（远处小池）
+    d.rectangle([0, 700, W, 860], fill=(74, 96, 86, 255))
+    for i in range(16):
+        y = 706 + i * 10
+        d.line([(120 + i * 18, y), (W - 40 - i * 10, y)], fill=(150, 176, 158, 44), width=2)
+
+    # 池岸
+    d.rectangle([0, 856, W, H], fill=(72, 70, 52, 255))
+    d.rectangle([0, 850, W, 872], fill=(96, 92, 68, 220))
+    for i in range(20):
+        d.ellipse([-40 + i * 70, 858 + (i % 3) * 10, 160 + i * 70, 904 + (i % 3) * 12],
+                  fill=(108, 106, 76, 18))
+
+    # 荷叶：几片圆叶浮水，一片小荷翻
+    rnd = random.Random(21)
+    for k in range(9):
+        cx = 200 + k * 116 + rnd.randint(-16, 16)
+        cy = 726 + rnd.randint(-14, 18)
+        r = 40 + rnd.randint(-8, 10)
+        d.ellipse([cx - r, cy - int(r * 0.42), cx + r, cy + int(r * 0.42)],
+                  fill=(70, 104, 72, 232))
+        d.arc([cx - r + 6, cy - int(r * 0.42) + 4, cx + r - 6, cy + int(r * 0.42) - 4],
+              20, 160, fill=(96, 132, 92, 160), width=3)
+    # 小荷翻：一片叶子被风掀起一角
+    cx, cy, r = 880, 742, 58
+    d.ellipse([cx - r, cy - 22, cx + r, cy + 24], fill=(78, 114, 78, 240))
+    d.pieslice([cx - r, cy - 30, cx + r, cy + 16], 190, 300, fill=(150, 176, 140, 235))
+    d.arc([cx - r, cy - 30, cx + r, cy + 16], 190, 300, fill=(104, 138, 98, 220), width=3)
+
+    # 水面倒影：榴花的红
+    d.ellipse([1040, 770, 1290, 820], fill=(186, 96, 72, 26))
+
+    # 绿槐高柳：左与右两处，只作枝影
+    def limb(pts, w0, col=(56, 44, 34, 255)):
+        for i in range(len(pts) - 1):
+            d.line([pts[i], pts[i + 1]], fill=col, width=max(2, w0 - i * 2))
+    limb([(1328, 300), (1180, 250), (1050, 232), (960, 236)], 14)
+    limb([(1180, 250), (1150, 176), (1120, 132)], 7)
+    for k in range(26):
+        x = 940 + rnd.randint(0, 330); y = 130 + rnd.randint(0, 150)
+        s2 = rnd.randint(14, 30)
+        d.ellipse([x, y, x + s2 * 1.5, y + s2], fill=(40, 60, 38, rnd.randint(150, 215))
+        )
+    # 柳丝垂在左上
+    for k in range(12):
+        x0 = 40 + k * 42; y0 = 60 + (k % 3) * 16
+        n = 60 + (k % 4) * 30
+        d.line([(x0, y0), (x0 + (k - 6) * 4, y0 + n)], fill=(66, 88, 56, 90), width=2)
+
+    # 碧纱窗：右上偏中，半掩
+    wx0, wy0, wx1, wy1 = 968, 322, 1292, 640
+    d.rectangle([wx0 - 10, wy0 - 10, wx1 + 10, wy1 + 10], fill=(66, 54, 42, 255))
+    for i in range(24):
+        t = i / 23
+        d.rectangle([wx0, wy0 + i * 14, wx1, wy0 + i * 14 + 14],
+                    fill=(int(196 - 30 * t), int(206 - 30 * t), int(176 - 28 * t), 255))
+    for k in range(9):
+        d.line([(wx0 + 14 + k * 34, wy0), (wx0 + 8 + k * 34, wy1)], fill=(128, 138, 112, 90), width=3)
+    d.line([(wx0, (wy0 + wy1) // 2), (wx1, (wy0 + wy1) // 2)], fill=(74, 62, 48, 255), width=8)
+    d.line([((wx0 + wx1) // 2, wy0), ((wx0 + wx1) // 2, wy1)], fill=(74, 62, 48, 255), width=8)
+    # 窗内：一缕水沉烟
+    for k in range(16):
+        d.ellipse([wx0 + 60 + k * 12, wy1 - 120 - k * 7, wx0 + 96 + k * 12, wy1 - 96 - k * 7],
+                  fill=(232, 228, 208, 12))
+    # 棋枰一角
+    d.rectangle([wx0 + 40, wy1 - 60, wx0 + 150, wy1 + 10], fill=(126, 98, 62, 230))
+    for k in range(4):
+        d.line([(wx0 + 46 + k * 26, wy1 - 54), (wx0 + 46 + k * 26, wy1 + 4)], fill=(78, 60, 40, 200), width=2)
+    for k in range(2):
+        d.line([(wx0 + 44, wy1 - 46 + k * 26), (wx0 + 146, wy1 - 46 + k * 26)], fill=(78, 60, 40, 200), width=2)
+    for x, y in [(wx0 + 62, wy1 - 40), (wx0 + 114, wy1 - 20)]:
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=(238, 234, 220, 245))
+
+    # 榴花：一丛，红得要燃
+    limb([(1330, 640), (1250, 590), (1186, 556)], 8, col=(70, 52, 38, 255))
+    limb([(1250, 590), (1264, 520), (1290, 470)], 5, col=(70, 52, 38, 255))
+    for cx, cy, s2 in [(1200, 552, 26), (1254, 508, 22), (1296, 470, 18), (1160, 600, 15)]:
+        for a in range(6):
+            ang = a * 1.05
+            px = cx + math.cos(ang) * s2 * 0.7; py = cy + math.sin(ang) * s2 * 0.62
+            d.ellipse([px - s2 * 0.46, py - s2 * 0.4, px + s2 * 0.46, py + s2 * 0.4],
+                      fill=(204, 62, 44, 240))
+        d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=(232, 168, 92, 245))
+    for k in range(10):
+        x = 1180 + rnd.randint(0, 120); y = 620 + rnd.randint(0, 60)
+        d.ellipse([x, y, x + 11, y + 11], fill=(198, 70, 52, rnd.randint(90, 170)))
+
+    # 前景：玉盆与纤手，水珠碎圆
+    bx, by = 690, 1240
+    d.ellipse([bx - 320, by - 96, bx + 320, by + 150], fill=(72, 74, 56, 255))
+    d.ellipse([bx - 306, by - 90, bx + 306, by + 128], fill=(214, 226, 214, 238))
+    d.ellipse([bx - 288, by - 84, bx + 288, by + 100], fill=(118, 150, 138, 250))
+    d.ellipse([bx - 272, by - 78, bx + 272, by + 78], fill=(166, 198, 188, 252))
+    d.arc([bx - 288, by - 84, bx + 288, by + 100], 196, 344, fill=(240, 246, 236, 200), width=9)
+    # 水面波纹
+    for k in range(4):
+        d.arc([bx - 70 - k * 26, by - 30 - k * 8, bx + 70 + k * 26, by + 30 + k * 8],
+              200, 340, fill=(240, 250, 244, 90), width=3)
+    # 一双纤手，自盆上探入，指尖点水（腕以上在画外，只留袖影）
+    for hx, tilt in ((bx - 96, -6), (bx + 96, 6)):
+        d.polygon([(hx - 26, by - 128), (hx + 26, by - 128), (hx + 20, by - 86), (hx - 20, by - 86)],
+                  fill=(238, 226, 206, 250))                                   # 袖影
+        d.ellipse([hx - 22, by - 96, hx + 22, by - 46], fill=(232, 208, 184, 252))  # 手背
+        for k in range(4):
+            fx = hx - 16 + k * 11
+            d.line([(fx, by - 56), (fx + tilt * 0.4, by + 4)], fill=(228, 202, 178, 250), width=8)
+            d.ellipse([fx - 4 + tilt * 0.4, by - 2, fx + 4 + tilt * 0.4, by + 6],
+                      fill=(224, 196, 172, 245))
+        d.line([(hx - 22, by - 58), (hx - 30 + tilt * 0.5, by - 22)], fill=(228, 202, 178, 245), width=9)
+    # 水珠：碎而复圆
+    for k in range(20):
+        x = bx + rnd.randint(-230, 230); y = by + rnd.randint(-56, 46)
+        r = rnd.randint(3, 9)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(244, 250, 240, rnd.randint(100, 200)))
+    sp.caption(d, "阮郎归 · 初夏", "〔宋〕苏轼",
+               ["绿槐高柳咽新蝉，薰风初入弦。", "碧纱窗下水沉烟，棋声惊昼眠。",
+                "微雨过，小荷翻，榴花开欲燃。", "玉盆纤手弄清泉，琼珠碎却圆。"],
+               note="咽新蝉 · 碎却圆")
+    sp.save(img, path)
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006"]
-    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6}
+    which = sys.argv[1:] or ["001", "002", "003", "004", "005", "006", "007"]
+    fns = {"001": s1, "002": s2, "003": s3, "004": s4, "005": s5, "006": s6, "007": s7}
     for w in which:
         p = os.path.join(OUT, f"第{w}课.png")
         fns[w](p)

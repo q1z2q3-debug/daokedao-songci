@@ -406,13 +406,13 @@ def lesson_page(d, svg):
     audio_src = ""
     if has_audio:
         os.makedirs(os.path.join(_root, "docs", "audio"), exist_ok=True)
-        _name = f"lesson{no:03d}.mp3"
-        _sh.copyfile(_hits[0], os.path.join(_root, "docs", "audio", _name))
         try:
-            _v = open(os.path.join(_root, "VERSION"), encoding="utf-8").read().strip()
+            _ver = open(os.path.join(_root, "VERSION"), encoding="utf-8").read().strip().replace(".", "")
         except Exception:
-            _v = ""
-        audio_src = f"audio/{_name}" + (f"?v={_v}" if _v else "")
+            _ver = "0"
+        _name = f"lesson{no:03d}-v{_ver}.mp3"
+        _sh.copyfile(_hits[0], os.path.join(_root, "docs", "audio", _name))
+        audio_src = f"audio/{_name}"
     audio_block = (f"""  <div class="audiorow"><div class="audlab">朗 诵 · 报题起头，一句一顿，一气读下来</div>
     <div class="audwrap">
       <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>

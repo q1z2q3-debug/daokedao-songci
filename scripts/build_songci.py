@@ -560,7 +560,7 @@ def index_page(lessons):
   <tr><td class="k">四</td><td>问四句</td><td>家长版四问，孩子答不上来就换一句问。</td></tr>
 </table>
 
-<footer><span>{BOOK}<img class="sealmark" src="seal.svg" alt="润泽印"></span><span>全卷八十课 · 完</span></footer>
+<footer><span>{BOOK}<img class="sealmark" src="seal.svg" alt="润泽印"></span><span>全卷八十课 · 完 · <a href="fulu.html" style="color:#9b2d20">附册：唐五代八首</a></span></footer>
 </div>
 <script>
 (function(){{

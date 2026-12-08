@@ -667,6 +667,18 @@ def s71(path):
     for k in range(26):
         x = _jitter(k * 52, k, 14)
         d.line([(x, 1070), (x + 4, 1040 - (k % 3) * 10)], fill=(150, 144, 116, 130), width=3)
+    # 车辙与芦草：把近岸的空处收一收
+    import random
+    r2 = random.Random(21)
+    for k in range(2):
+        d.line([(120 + k * 22, 1120), (420 + k * 30, H - 40)],
+               fill=(162, 154, 126, 90), width=6)
+    for k in range(26):
+        x = r2.randint(20, W - 20)
+        y = r2.randint(1180, H - 60)
+        for j in range(3):
+            d.line([(x + j * 7, y), (x + j * 7 - 4 + j * 2, y - 22 - (k % 4) * 9)],
+                   fill=(150, 144, 114, 42), width=2)
 
     sp.caption(d, "六州歌头 · 长淮望断", "〔宋〕张孝祥",
                ["长淮望断，关塞莽然平。", "隔水毡乡，落日牛羊下，区脱纵横。",

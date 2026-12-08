@@ -408,6 +408,7 @@ def lesson_page(d, svg):
         os.makedirs(os.path.join(_root, "docs", "audio"), exist_ok=True)
         try:
             _ver = open(os.path.join(_root, "VERSION"), encoding="utf-8").read().strip().replace(".", "")
+            _ver = _ver.lstrip("0") or "0"
         except Exception:
             _ver = "0"
         _name = f"lesson{no:03d}-v{_ver}.mp3"

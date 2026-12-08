@@ -17,6 +17,19 @@
 .by span{color:#9a9388}
 .ln{font-family:"RunzeKai",serif;font-size:21px;line-height:2.1;letter-spacing:.06em;margin:0 0 4px;color:#22231f}
 .note{font-size:13.5px;line-height:1.95;color:#5d574c;margin:14px 0 0;padding-left:12px;border-left:2px solid #ddd2be}
+.audwrap{display:flex;align-items:center;gap:14px;height:46px;padding:0 16px;border-radius:23px;
+background:#f2f1ee;border:1px solid #e3ddd0;margin:16px 0 2px}
+.audbtn{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:15px;background:#a6362c;
+display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.audbtn svg{width:12px;height:12px;fill:#fdfaf4;display:block}
+.audbtn:active{transform:scale(.94)}
+.audbar{position:relative;flex:1 1 auto;height:4px;border-radius:2px;background:#ddd6c7;cursor:pointer}
+.audbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:#a6362c}
+.audbar::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
+.audtime{flex:0 0 auto;font:13px/1 -apple-system,"PingFang SC",sans-serif;color:#6b6459;
+font-variant-numeric:tabular-nums}
+.audiorow audio{display:none}
+.audlab{display:none}
 .foot{margin-top:40px;padding-top:16px;border-top:1px solid #e0d9ca;color:#8a8277;font-size:12px;letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center}
 .foot img{width:22px;height:22px;opacity:.5}
 </style></head><body>
@@ -25,46 +38,158 @@
 <h1>附册 · 唐五代八首</h1>
 <p class="subt">曲调之源，不在正编八十课之内</p>
 <div class="rule"></div>
-<article class="ci">
+  <article class="ci">
   <h2><span class="no">01</span>忆江南<em>·</em>江南好</h2>
   <div class="by">白居易　<span>唐</span></div>
   <p class="ln">江南好，风景旧曾谙。日出江花红胜火，春来江水绿如蓝。能不忆江南？</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu01-v112.mp3"></audio>
+  </div>
   <p class="note">江南的好，是记忆里的一片颜色：江花红得胜过火，江水绿得像蓝草。一句问收住，把怀念留在问里。</p>
-</article><article class="ci">
+  </article>
+  <article class="ci">
   <h2><span class="no">02</span>渔歌子<em>·</em>西塞山前白鹭飞</h2>
   <div class="by">张志和　<span>唐</span></div>
   <p class="ln">西塞山前白鹭飞，桃花流水鳜鱼肥。青箬笠，绿蓑衣，斜风细雨不须归。</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu02-v112.mp3"></audio>
+  </div>
   <p class="note">箬笠蓑衣，斜风细雨，人不想回去。这首词第一次把渔父写成不回家的人。</p>
-</article><article class="ci">
+  </article>
+  <article class="ci">
   <h2><span class="no">03</span>菩萨蛮<em>·</em>平林漠漠烟如织</h2>
   <div class="by">旧题李白　<span>唐</span></div>
-  <p class="ln">平林漠漠烟如织，寒山一带伤心碧。暝色入高楼，有人楼上愁。 玉阶空伫立，宿鸟归飞急。何处是归程？长亭更短亭。</p>
+  <p class="ln">平林漠漠烟如织，寒山一带伤心碧。暝色入高楼，有人楼上愁。</p>
+  <p class="ln">玉阶空伫立，宿鸟归飞急。何处是归程？长亭更短亭。</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu03-v112.mp3"></audio>
+  </div>
   <p class="note">烟如织、山伤心碧，景先替人发愁。末句一问，归程被数成一亭又一亭，路就长起来了。</p>
-</article><article class="ci">
+  </article>
+  <article class="ci">
   <h2><span class="no">04</span>菩萨蛮<em>·</em>人人尽说江南好</h2>
   <div class="by">韦庄　<span>唐</span></div>
-  <p class="ln">人人尽说江南好，游人只合江南老。春水碧于天，画船听雨眠。 垆边人似月，皓腕凝霜雪。未老莫还乡，还乡须断肠。</p>
+  <p class="ln">人人尽说江南好，游人只合江南老。春水碧于天，画船听雨眠。</p>
+  <p class="ln">垆边人似月，皓腕凝霜雪。未老莫还乡，还乡须断肠。</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu04-v112.mp3"></audio>
+  </div>
   <p class="note">人人说江南好，他却说「未老莫还乡」。好得越真，越不敢回。这是把甜话写成苦话。</p>
-</article><article class="ci">
+  </article>
+  <article class="ci">
   <h2><span class="no">05</span>摊破浣溪沙<em>·</em>菡萏香销翠叶残</h2>
   <div class="by">李璟　<span>五代</span></div>
-  <p class="ln">菡萏香销翠叶残，西风愁起绿波间。还与韶光共憔悴，不堪看。 细雨梦回鸡塞远，小楼吹彻玉笙寒。多少泪珠何限恨，倚阑干。</p>
+  <p class="ln">菡萏香销翠叶残，西风愁起绿波间。还与韶光共憔悴，不堪看。</p>
+  <p class="ln">细雨梦回鸡塞远，小楼吹彻玉笙寒。多少泪珠何限恨，倚阑干。</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu05-v112.mp3"></audio>
+  </div>
   <p class="note">荷香散了、叶也残了，人和韶光一起憔悴。下片一个「寒」字，把玉笙吹成凉意。</p>
-</article><article class="ci">
+  </article>
+  <article class="ci">
   <h2><span class="no">06</span>虞美人<em>·</em>春花秋月何时了</h2>
   <div class="by">李煜　<span>五代</span></div>
-  <p class="ln">春花秋月何时了，往事知多少。小楼昨夜又东风，故国不堪回首月明中。 雕栏玉砌应犹在，只是朱颜改。问君能有几多愁，恰似一江春水向东流。</p>
+  <p class="ln">春花秋月何时了，往事知多少。小楼昨夜又东风，故国不堪回首月明中。</p>
+  <p class="ln">雕栏玉砌应犹在，只是朱颜改。问君能有几多愁，恰似一江春水向东流。</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu06-v112.mp3"></audio>
+  </div>
   <p class="note">开头就问「何时了」，是活得太长。末句把愁写成一江水，从此愁有了形状。</p>
-</article><article class="ci">
+  </article>
+  <article class="ci">
   <h2><span class="no">07</span>相见欢<em>·</em>无言独上西楼</h2>
   <div class="by">李煜　<span>五代</span></div>
-  <p class="ln">无言独上西楼，月如钩。寂寞梧桐深院锁清秋。 剪不断，理还乱，是离愁。别是一般滋味在心头。</p>
+  <p class="ln">无言独上西楼，月如钩。寂寞梧桐深院锁清秋。</p>
+  <p class="ln">剪不断，理还乱，是离愁。别是一般滋味在心头。</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu07-v112.mp3"></audio>
+  </div>
   <p class="note">「锁」字把秋关在院里。剪不断、理还乱的，不是丝，是离愁。</p>
-</article><article class="ci">
+  </article>
+  <article class="ci">
   <h2><span class="no">08</span>浪淘沙令<em>·</em>帘外雨潺潺</h2>
   <div class="by">李煜　<span>五代</span></div>
-  <p class="ln">帘外雨潺潺，春意阑珊。罗衾不耐五更寒。梦里不知身是客，一晌贪欢。 独自莫凭栏，无限江山。别时容易见时难。流水落花春去也，天上人间。</p>
+  <p class="ln">帘外雨潺潺，春意阑珊。罗衾不耐五更寒。梦里不知身是客，一晌贪欢。</p>
+  <p class="ln">独自莫凭栏，无限江山。别时容易见时难。流水落花春去也，天上人间。</p>
+  <div class="audiorow">
+    <div class="audwrap">
+      <button class="audbtn" type="button" aria-label="播放"><svg viewBox="0 0 12 12"><path d="M2 1.2v9.6L10.4 6z"/></svg></button>
+      <div class="audbar"><i></i></div>
+      <span class="audtime">--:--</span>
+    </div>
+    <audio preload="metadata" src="audio/fulu08-v112.mp3"></audio>
+  </div>
   <p class="note">梦里还当自己是主人，醒来才知道是客。末句八个字，把一切都放到天上人间之外。</p>
-</article>
-<div class="foot"><span>正编八十课：宋词 · 附册八首：唐五代</span><img src="seal.svg" alt=""></div>
-</div></body></html>
+  </article>
+<div class="foot"><span>润泽说 道可道<img class="sealmark" src="seal.svg" alt="润泽印"></span><span>附册八首 · 完 · <a href="mulu.html" style="color:#9b2d20">目录</a>　·　<a href="index.html" style="color:#9b2d20">首页</a></span></div>
+</div>
+<script>
+(function(){
+  var pad=function(n){return n<10?'0'+n:''+n};
+  var mmss=function(t){if(!isFinite(t)||t<0)t=0;return Math.floor(t/60)+':'+pad(Math.floor(t%60))};
+  document.querySelectorAll('.audiorow').forEach(function(row){
+    var a=row.querySelector('audio'), btn=row.querySelector('.audbtn'),
+        bar=row.querySelector('.audbar'), fill=row.querySelector('.audbar i'),
+        time=row.querySelector('.audtime'), icon=btn.querySelector('svg');
+    var PLAY='<path d="M2 1.2v9.6L10.4 6z"/>', PAUSE='<path d="M1.6 1.2h3.1v9.6H1.6zM7.3 1.2h3.1v9.6H7.3z"/>';
+    var setIcon=function(p){icon.innerHTML=p};
+    var refresh=function(){
+      if(a.duration&&isFinite(a.duration)) time.textContent=mmss(a.currentTime)+' / '+mmss(a.duration);
+      fill.style.width=(a.duration? (a.currentTime/a.duration*100):0)+'%';
+    };
+    btn.addEventListener('click',function(e){
+      e.preventDefault();
+      document.querySelectorAll('audio').forEach(function(x){if(x!==a){x.pause()}});
+      if(a.paused){a.play().catch(function(){time.textContent='点播放'})}else{a.pause()}
+    });
+    a.addEventListener('play',function(){setIcon(PAUSE)});
+    a.addEventListener('pause',function(){setIcon(PLAY)});
+    a.addEventListener('ended',function(){setIcon(PLAY);a.currentTime=0;refresh()});
+    a.addEventListener('timeupdate',refresh);
+    a.addEventListener('loadedmetadata',function(){refresh()});
+    bar.addEventListener('click',function(e){
+      if(!isFinite(a.duration)) return;
+      var r=bar.getBoundingClientRect();
+      a.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*a.duration;
+      refresh();
+    });
+    refresh();
+  });
+})();
+</script>
+</body></html>

@@ -29,7 +29,8 @@ scripts/    data_*.py（课数据，唯一内容源）
             build_fulu.py（附册页生成器，八首原文＋朗诵轨）
             build_toc.py（目录页）
             paint_songci.py（主图 s1–s80）
-            paint_fix.py（八课重绘版与共用画具：rock/foam/leafclump/horse/rider/tent/wall_crenel 等，
+            paint_fix.py（八课重绘版与共用画具：rock/foam/leafclump/tent/wall_crenel 等；
+                          horse_brush/rider_brush 为简笔人马笔法，背腹颈头尾皆以锥度笔写出，
                           由 paint_songci.py 末尾 try-import 覆盖同名函数）
             calligraphy_svg.py（书法栏出矢量）、sealkit.py（印样与字形路径）
             embed_fonts.py（字体子集化，须与 build_songci 交替跑）

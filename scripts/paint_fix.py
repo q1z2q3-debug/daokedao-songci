@@ -333,6 +333,242 @@ def s61(path):
     sp.save(img, path)
 
 
+# ============ 矢量人马：骨架式笔法（horse_vec / rider_vec） ============
+def _quad(p0, p1, p2, n=10):
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        out.append(((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+                    (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]))
+    return out
+
+
+def _band(pts, w0, w1):
+    """沿折线生成带锥度的封闭多边形（左右各取法向偏移）。"""
+    n = len(pts)
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        if i == 0:
+            dx, dy = pts[1][0] - x, pts[1][1] - y
+        elif i == n - 1:
+            dx, dy = x - pts[-2][0], y - pts[-2][1]
+        else:
+            dx, dy = pts[i + 1][0] - pts[i - 1][0], pts[i + 1][1] - pts[i - 1][1]
+        ln = math.hypot(dx, dy) or 1
+        nx, ny = -dy / ln, dx / ln
+        w = w0 + (w1 - w0) * i / max(1, n - 1)
+        left.append((x + nx * w, y + ny * w))
+        right.append((x - nx * w, y - ny * w))
+    return left + right[::-1]
+
+
+def _limb(d, joints, w_top, w_bot, tone, joint_r=0.0):
+    """三节腿：joints 自根到蹄（y 向上坐标已转屏幕），带关节圆。"""
+    pts = []
+    for k in range(len(joints) - 1):
+        pts += _quad(joints[k], ((joints[k][0] + joints[k + 1][0]) / 2,
+                                 (joints[k][1] + joints[k + 1][1]) / 2 - 0.02 * abs(joints[k][1] - joints[k + 1][1])),
+                     joints[k + 1], n=max(4, int(_dist(joints[k], joints[k + 1]) / 3)))
+    d.polygon(_band(pts, w_top, w_bot), fill=_a(tone, 255))
+    if joint_r:
+        for j in joints[1:-1]:
+            d.ellipse([j[0] - joint_r, j[1] - joint_r, j[0] + joint_r, j[1] + joint_r], fill=_a(tone, 255))
+
+
+def _dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def _spine(k, x, y, h):
+    """以肩高 h 定骨架，返回 (sx, sy) -> 屏坐标函数，x 为肩部地面点。"""
+    def P(u, v):
+        return (x + k * u * h, y - v * h)
+    return P
+
+
+def _eb(cx, cy, rx, ry):
+    return [cx - rx, cy - ry, cx + rx, cy + ry]
+
+
+def horse_vec(d, x, y, h, tone=(72, 62, 50), face=1, gallop=False, tack=True):
+    """矢量马：骨架＋锥度肢体＋鬃尾分缕。h 为肩高（地至鬐甲）。"""
+    k = face
+    P = _spine(k, x, y, h)
+    dk = tuple(int(c * 0.78) for c in tone[:3]) + (255,)
+    lt = tuple(min(255, int(c * 1.22)) for c in tone[:3]) + (255,)
+    # 尾：三缕，自臀后垂扬
+    for j, (al, dx) in enumerate([(215, 0.0), (165, 0.03), (115, 0.06)]):
+        p0 = P(-0.40, 0.80)
+        p1 = P(-0.56 - dx, 0.62)
+        p2 = P(-0.62 - dx * 1.4, 0.24 - j * 0.06)
+        pts = _quad(p0, p1, p2, 12)
+        d.polygon(_band(pts, h * 0.030, h * 0.010), fill=_a(dk if j == 0 else tone, al))
+    # 后腿：髋—膝—飞节—球节—蹄
+    for (hx, lean, w0) in [(-0.30, -0.20, 0.095), (-0.22, 0.08, 0.085)]:
+        if gallop:
+            hx, lean = hx - 0.05, lean - 0.16
+        _limb(d, [P(hx, 0.74), P(hx + 0.10, 0.52), P(hx - 0.01 + lean * 0.35, 0.24),
+                  P(hx + lean * 0.75, 0.07), P(hx + lean, 0.0)],
+              h * w0, h * 0.030, tone, joint_r=h * 0.022)
+        d.polygon([P(hx + lean - 0.024, 0.030), P(hx + lean + 0.026, 0.030),
+                   P(hx + lean + 0.028, 0.0), P(hx + lean - 0.026, 0.0)], fill=_a(dk, 246))
+    # 躯干：桶（略斜），胸、臀各一团与之接住
+    cx, cy = P(0.0, 0.62)
+    d.ellipse(_eb(cx, cy, 0.45 * h, 0.225 * h), fill=_a(tone, 255))
+    d.ellipse(_eb(P(0.36, 0.64)[0], P(0, 0.64)[1], 0.15 * h, 0.17 * h), fill=_a(tone, 255))
+    d.ellipse(_eb(P(-0.36, 0.64)[0], P(0, 0.64)[1], 0.17 * h, 0.18 * h), fill=_a(tone, 255))
+    # 前腿：肩—肘—腕—球节—蹄
+    for (sx0, lean, w0) in [(0.30, 0.10, 0.090), (0.24, -0.05, 0.080)]:
+        if gallop:
+            sx0, lean = sx0 + 0.04, lean + 0.18
+        _limb(d, [P(sx0, 0.66), P(sx0 - 0.01, 0.42), P(sx0 + lean * 0.3, 0.20),
+                  P(sx0 + lean * 0.8, 0.06), P(sx0 + lean, 0.0)],
+              h * w0, h * 0.028, tone, joint_r=h * 0.020)
+        d.polygon([P(sx0 + lean - 0.022, 0.028), P(sx0 + lean + 0.024, 0.028),
+                   P(sx0 + lean + 0.026, 0.0), P(sx0 + lean - 0.024, 0.0)], fill=_a(dk, 246))
+    # 颈：厚颈带自胸前斜上至枕
+    neck = [P(0.27, 0.80), P(0.36, 0.93), P(0.48, 1.07), P(0.585, 1.185)]
+    d.polygon(_band(neck, h * 0.128, h * 0.070), fill=_a(tone, 255))
+    # 颈下缘一道暗：喉线
+    d.line([P(0.34, 0.80), P(0.48, 0.96), P(0.60, 1.08)], fill=_a(dk, 90), width=max(2, int(h * 0.012)))
+    d.line([P(0.32, 0.96), P(0.54, 1.16)], fill=_a(lt, 70), width=max(2, int(h * 0.012)))
+    # 头：枕—额—鼻梁—鼻端—颌—颊
+    head = [P(0.575, 1.196), P(0.660, 1.176), P(0.775, 1.104), P(0.842, 1.056),
+            P(0.842, 1.014), P(0.800, 0.998), P(0.716, 1.028), P(0.628, 1.074),
+            P(0.578, 1.126)]
+    d.polygon(head, fill=_a(tone, 255))
+    # 耳：自头顶起
+    d.polygon([P(0.590, 1.196), P(0.600, 1.300), P(0.638, 1.180)], fill=_a(tone, 255))
+    # 眼一点
+    d.ellipse(_eb(P(0.665, 1.120)[0], P(0, 1.120)[1], h * 0.010, h * 0.010), fill=_a(lt, 205))
+    # 鬃：三缕自耳根垂向鬐甲
+    for j in range(3):
+        pts = _quad(P(0.60 - j * 0.03, 1.15 - j * 0.02), P(0.44 - j * 0.02, 1.08 - j * 0.03),
+                    P(0.26 + j * 0.01, 0.84 - j * 0.02), 10)
+        d.line([(q[0], q[1]) for q in pts], fill=_a(dk, 200 - j * 45), width=max(2, int(h * 0.022)))
+    if tack:
+        d.polygon([P(-0.08, 0.92), P(0.16, 0.92), P(0.15, 0.84), P(-0.07, 0.84)], fill=_a(dk, 240))
+        d.line([P(0.06, 0.84), P(0.02, 0.50)], fill=_a(dk, 185), width=max(2, int(h * 0.014)))
+
+
+def rider_vec(d, x, y, h, tone=(64, 54, 44), face=1, bow=False, hat=True, gallop=False, cloak=False):
+    """矢量骑者：马＋侧坐人（前倾、屈膝、执辔）。"""
+    horse_vec(d, x, y, h, tone=tone, face=face, gallop=gallop)
+    k = face
+    P = _spine(k, x, y, h)
+    dk = tuple(int(c * 0.84) for c in tone[:3]) + (255,)
+    # 屈膝：大腿贴腹，胫垂
+    d.polygon([P(0.00, 0.98), P(0.12, 0.96), P(0.15, 0.84), P(0.09, 0.80)], fill=_a(tone, 255))
+    _limb(d, [P(0.115, 0.86), P(0.085, 0.74), P(0.075, 0.60)], h * 0.045, h * 0.024, tone)
+    d.polygon([P(0.078, 0.60), P(0.115, 0.60), P(0.125, 0.565), P(0.070, 0.565)], fill=_a(dk, 250))
+    # 躯干前倾
+    d.polygon([P(-0.02, 0.94), P(0.13, 0.94), P(0.175, 1.22), P(0.045, 1.24)], fill=_a(tone, 255))
+    # 披风（可选）：一片自肩后扬
+    if cloak:
+        d.polygon([P(0.02, 1.24), P(0.12, 1.23), P(-0.02, 0.86), P(-0.16, 0.82)],
+                  fill=_a(dk, 175))
+    # 头与巾帽
+    hx, hy = P(0.115, 1.30)
+    r = h * 0.050
+    d.ellipse([hx - r, hy - r, hx + r, hy + r], fill=_a(tone, 255))
+    if hat:
+        d.polygon([P(0.045, 1.295), P(0.195, 1.295), P(0.118, 1.385)], fill=_a(dk, 250))
+        d.line([P(0.045, 1.295), P(0.195, 1.295)], fill=_a(dk, 250), width=max(2, int(h * 0.016)))
+    # 臂与辔
+    d.line([P(0.10, 1.22), P(0.175, 1.14), P(0.23, 1.06)], fill=_a(tone, 250), width=max(2, int(h * 0.026)))
+    d.line([P(0.23, 1.06), P(0.40, 1.10)], fill=_a((120, 104, 84), 190), width=max(1, int(h * 0.010)))
+    if bow:
+        bx, byy = P(0.26, 1.14)
+        rr = h * 0.20
+        d.arc([bx - rr, byy - rr * 1.15, bx + rr, byy + rr * 1.15], 100, 240,
+              fill=_a((112, 90, 66), 250), width=max(2, int(h * 0.024)))
+        d.line([(bx - h * 0.02, byy - rr * 1.08), (bx - h * 0.02, byy + rr * 1.08)],
+               fill=_a((214, 202, 178), 200), width=2)
+
+
+def _stroke(d, p0, p1, p2, w0, w1, tone, n=14, cap=True):
+    pts = _quad(p0, p1, p2, n)
+    d.polygon(_band(pts, w0, w1), fill=_a(tone, 255))
+    if cap:
+        dense = pts[:3] + pts[-3:]
+        for q in (pts[0], pts[-1]):
+            r = w0 if q is pts[0] else w1
+            d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=_a(tone, 255))
+
+
+def horse_brush(d, x, y, h, tone=(72, 62, 50), face=1, gallop=False, tack=True):
+    """简笔马：以数笔写出，锥度收锋。h 为肩高。"""
+    k = face
+    P = _spine(k, x, y, h)
+    dk = tuple(int(c * 0.76) for c in tone[:3]) + (255,)
+    # 背与腹两笔合成躯干
+    back = _quad(P(0.30, 0.74), P(-0.02, 0.90), P(-0.38, 0.74), 16)
+    belly = _quad(P(0.28, 0.58), P(0.00, 0.44), P(-0.36, 0.58), 16)
+    outline = _band(back, h * 0.02, h * 0.02)  # 占位，实际用整块
+    poly = [(q[0], q[1]) for q in back] + [(q[0], q[1]) for q in belly[::-1]]
+    d.polygon(poly, fill=_a(tone, 255))
+    # 胸一笔
+    _stroke(d, P(0.30, 0.74), P(0.38, 0.66), P(0.28, 0.56), h * 0.10, h * 0.06, tone)
+    # 臀一笔
+    _stroke(d, P(-0.38, 0.74), P(-0.50, 0.66), P(-0.36, 0.56), h * 0.11, h * 0.07, tone)
+    # 尾两笔
+    _stroke(d, P(-0.44, 0.78), P(-0.58, 0.60), P(-0.60, 0.26), h * 0.035, h * 0.006, dk, cap=False)
+    _stroke(d, P(-0.46, 0.76), P(-0.62, 0.56), P(-0.66, 0.34), h * 0.022, h * 0.004, tone, cap=False)
+    # 四腿：折笔
+    for (jx, lean, w) in [(-0.30, -0.18, 0.062), (-0.24, 0.04, 0.056),
+                          (0.24, -0.04, 0.058), (0.30, 0.10, 0.064)]:
+        if gallop:
+            jx += -0.03 if jx < 0 else 0.03
+            lean += -0.14 if jx < 0 else 0.16
+        top = (jx, 0.62)
+        knee = (jx + (0.06 if jx < 0 else -0.01), 0.34)
+        foot = (jx + lean, 0.0)
+        _stroke(d, P(*top), P(jx + (0.02 if jx < 0 else 0.0), 0.18), P(*foot),
+                h * w, h * 0.028, tone, cap=False)
+        d.ellipse(_eb(P(*foot)[0], P(0, 0)[1] - h * 0.02, h * 0.030, h * 0.020), fill=_a(dk, 240))
+    # 颈一笔（自鬐甲至枕，略 S）
+    _stroke(d, P(0.26, 0.84), P(0.42, 1.03), P(0.575, 1.19), h * 0.104, h * 0.052, tone)
+    # 头一笔（枕至鼻端）＋下颌
+    _stroke(d, P(0.575, 1.19), P(0.685, 1.125), P(0.80, 1.055), h * 0.048, h * 0.020, tone, cap=False)
+    _stroke(d, P(0.598, 1.105), P(0.705, 1.058), P(0.785, 1.038), h * 0.016, h * 0.006, dk, cap=False)
+    # 耳
+    _stroke(d, P(0.588, 1.19), P(0.60, 1.26), P(0.625, 1.19), h * 0.014, h * 0.004, tone, n=6)
+    # 鬃三缕
+    for j in range(3):
+        _stroke(d, P(0.58 - j * 0.03, 1.18 - j * 0.02), P(0.44 - j * 0.03, 1.06 - j * 0.03),
+                P(0.28 + j * 0.01, 0.86 - j * 0.03), h * 0.016, h * 0.005,
+                dk if j == 0 else tone, n=10, cap=False)
+    if tack:
+        _stroke(d, P(-0.06, 0.90), P(0.06, 0.905), P(0.16, 0.88), h * 0.030, h * 0.020, dk, n=8)
+
+
+def rider_brush(d, x, y, h, tone=(64, 54, 44), face=1, bow=False, hat=True, gallop=False, cloak=False):
+    """简笔骑者：马一笔笔立形，人亦以数笔。"""
+    horse_brush(d, x, y, h, tone=tone, face=face, gallop=gallop)
+    k = face
+    P = _spine(k, x, y, h)
+    dk = tuple(int(c * 0.82) for c in tone[:3]) + (255,)
+    # 躯干：坐骨至肩，前倾
+    _stroke(d, P(0.02, 0.90), P(0.09, 1.07), P(0.13, 1.24), h * 0.052, h * 0.038, tone)
+    # 大腿贴腹、胫垂
+    _stroke(d, P(0.05, 0.90), P(0.13, 0.90), P(0.15, 0.82), h * 0.040, h * 0.026, tone)
+    _stroke(d, P(0.13, 0.84), P(0.10, 0.72), P(0.09, 0.60), h * 0.026, h * 0.018, tone)
+    # 靴
+    _stroke(d, P(0.075, 0.60), P(0.10, 0.585), P(0.125, 0.575), h * 0.018, h * 0.010, dk, n=6)
+    # 臂与手（执辔）
+    _stroke(d, P(0.115, 1.21), P(0.16, 1.10), P(0.225, 1.045), h * 0.028, h * 0.016, tone)
+    _stroke(d, P(0.225, 1.045), P(0.33, 1.07), P(0.44, 1.10), h * 0.010, h * 0.004,
+            (122, 106, 86), n=10, cap=False)
+    # 头
+    c = P(0.115, 1.285)
+    d.ellipse(_eb(c[0], c[1], h * 0.042, h * 0.042), fill=_a(tone, 255))
+    if hat:
+        _stroke(d, P(0.045, 1.30), P(0.115, 1.40), P(0.19, 1.295), h * 0.016, h * 0.016, dk, n=8)
+        _stroke(d, P(0.035, 1.298), P(0.115, 1.288), P(0.20, 1.298), h * 0.010, h * 0.010, dk, n=8)
+    if cloak:
+        _stroke(d, P(0.05, 1.22), P(-0.06, 1.02), P(-0.16, 0.84), h * 0.030, h * 0.012, dk, cap=False)
+
+
 # ---------- 062 ----------
 def s62(path):
     """江城子·密州出猎：平冈千骑、左牵黄右擎苍、挽弓西北望。"""
@@ -352,13 +588,14 @@ def s62(path):
         d.ellipse([460 + k * 86, 1024 + (k % 3) * 6, 640 + k * 86, 1064 + (k % 3) * 6],
                   fill=(210, 200, 176, 55))
     # 千骑：冈脊上一排小骑影，越远越小
-    for k in range(11):
-        x = 470 + k * 74 + (k % 2) * 8
-        y = 1052 + (k % 3) * 5
-        rider(d, x, y, 62 - (k % 3) * 8, tone=(116, 104, 88), face=1, hat=True)
-    for k in range(6):
-        x = 620 + k * 96
-        rider(d, x, y - 62, 44, tone=(140, 128, 110), face=1, hat=True)
+    for k in range(9):
+        x = 476 + k * 94 + (k % 2) * 12
+        y = 1056 + (k % 3) * 4
+        rider_brush(d, x, y, 74 - (k % 3) * 7, tone=(112, 100, 84), face=1, hat=True,
+                    gallop=(k % 3 == 1))
+    for k in range(4):
+        x = 560 + k * 132
+        rider_brush(d, x, y - 58, 52, tone=(138, 126, 108), face=1, hat=True, gallop=(k % 2 == 0))
     # 旗与矛：十几根细杆立起
     for k in range(9):
         x = 480 + k * 82
@@ -380,9 +617,9 @@ def s62(path):
            fill=(212, 200, 176, 220), width=2)
     # 天狼：西北天上一星，箭指处
     sx, sy = 1058, 556
-    for rr, aa in ((26, 26), (16, 44), (9, 70)):
-        d.ellipse([sx - rr, sy - rr, sx + rr, sy + rr], fill=(250, 230, 186, aa))
-    d.ellipse([sx - 4, sy - 4, sx + 4, sy + 4], fill=(252, 240, 210, 250))
+    for rr, aa in ((20, 16), (12, 26), (6, 40)):
+        d.ellipse([sx - rr, sy - rr, sx + rr, sy + rr], fill=(250, 232, 190, aa))
+    d.ellipse([sx - 3, sy - 3, sx + 3, sy + 3], fill=(252, 242, 212, 245))
     for k in range(4):
         a = -1.9 + k * 0.36
         d.line([(sx + math.cos(a) * 8, sy + math.sin(a) * 8),

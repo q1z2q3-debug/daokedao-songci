@@ -41,6 +41,19 @@ docs/       站点（GitHub Pages，main:/docs）：index.html、lessonNNN.html�
 音频/       吟诵成片（第NNN课-*-朗诵.mp3、附NN-*-朗诵.mp3）与四件底乐
 ```
 
+## 安卓离线包
+
+`dist/apk-songci/` 为出包工程（aapt2 → javac → d8 → zipalign → apksigner，不经 gradle），资产由 `scripts/build_apk_assets.py songci` 从 `docs/` 灌入。
+
+```bash
+python3 scripts/build_apk_assets.py songci
+cd dist/apk-songci && PATH=/home/user/apkbuild/jdk17/bin:$PATH JAVA_HOME=/home/user/apkbuild/jdk17 ./build_apk.sh
+apksigner sign --ks /home/user/keys/runze-release.keystore --ks-key-alias runze ... --out ../../dist/daokedao-songci-v<VER>.apk build/aligned.apk
+cp dist/daokedao-songci-v<VER>.apk docs/dl/ && (cd docs/dl && sha256sum *.apk > SHA256SUMS.txt)
+```
+
+包 43.5 MB，versionCode 11005，正式证书（SHA-256 `22579C20…`）。
+
 ## 命令
 
 ```bash

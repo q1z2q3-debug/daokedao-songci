@@ -529,6 +529,22 @@ def build_lesson(d):
     return None
 
 
+def apk_block():
+    """首页下载块：包与 SUMS 都在 docs/dl 时才出；APK 灌资产时按标记剥除。"""
+    import os
+    ver = open(os.path.join(os.path.dirname(DOCS), "VERSION"), encoding="utf-8").read().strip()
+    name = f"daokedao-songci-v{ver}.apk"
+    path = os.path.join(DOCS, "dl", name)
+    if not os.path.exists(path):
+        return ""
+    mb = os.path.getsize(path) / 1048576
+    return (f'<!-- apk-dl:start -->\n<div class="apkdl"><p><b>安卓离线包</b>'
+            f'　<a href="dl/{name}">{name}</a>　{mb:.1f} MB　'
+            f'<a href="dl/SHA256SUMS.txt">SHA256</a></p>'
+            f'<p class="small">零权限，断网可读：八十课、附册八首、八十八段朗诵与全部主图都在包内。</p></div>\n'
+            f'<!-- apk-dl:end -->')
+
+
 def index_page(lessons):
     secs = {}
     for d in lessons:
@@ -544,6 +560,7 @@ def index_page(lessons):
                       f'  <div class="lessons">\n{cards}\n  </div>\n  </div>')
     body = "\n".join(blocks)
     total = len(lessons)
+    apk = apk_block()
     html = f"""{HEAD.format(title="润泽说 道可道之宋词 · 蒙学读本", desc="宋词八十课：一课一首，行书书法栏、家长版讲义与词牌小识。")}
 <body><div class="page">
 <div class="top"><span>{BOOK}</span><span>宋词八十课 · 全</span></div>
@@ -551,7 +568,7 @@ def index_page(lessons):
 <div class="sub">润 泽 说 · 道 可 道 · 蒙 学 读 本</div>
 
 <div class="lead">
-<p>宋人把日子写成了诗：村口的一条篱笆、池塘里的一片小荷、雪夜里的一枝梅。这一卷从宋诗里挑六十四首，按「启蒙村居、山水行旅、四时节令、理趣咏物」四段编次，一课一首，只收孩子念一遍就能看见画面的。</p>
+<p>宋人把日子写成了词：一场雨后的池塘、一钩淡月下的长亭、一次雪夜里的出猎。这一卷八十课，分十五辑，从「天真」起、经「四时」「离思」「田园」「醉语」「花木」「城郭」「深院」「长亭」「秋声」「湖山」「梦天」「风云」「黍离」，收于「清音」；一课一首，只收孩子念一遍就能看见画面的。唐五代八首另册单行，曲调之源不在正编之内。</p>
 <p>每课三层：一张拼音声调线谱（五条横线是五度高低，红线是字调走向，线长音长），接拼音与田字格，读、唱、写共用一条视线；儿童版说这首诗在说什么、做三件事、认三个字；家长版讲这一首为什么在这里、结构怎么搭、作者是谁、四问怎么答。</p>
 </div>
 
@@ -576,6 +593,7 @@ def index_page(lessons):
   <tr><td class="k">四</td><td>问四句</td><td>家长版四问，孩子答不上来就换一句问。</td></tr>
 </table>
 
+{apk}
 <footer><span>{BOOK}<img class="sealmark" src="seal.svg" alt="润泽印"></span><span>全卷八十课 · 完 · <a href="mulu.html" style="color:#9b2d20">目录</a>　·　<a href="fulu.html" style="color:#9b2d20">附册：唐五代八首</a></span></footer>
 </div>
 <script>
